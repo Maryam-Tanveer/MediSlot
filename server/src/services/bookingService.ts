@@ -16,6 +16,15 @@ import { notifyWaitlistForSlot } from './waitlistService.js';
 
 const CUTOFF_HOURS = 2;
 
+function getPrimaryClientUrl(): string {
+  const raw = process.env.CLIENT_URL || 'http://localhost:5173';
+  const first = raw
+    .split(',')
+    .map((url) => url.trim().replace(/\/+$/, ''))
+    .find(Boolean);
+  return first || 'http://localhost:5173';
+}
+
 function buildBookingCode() {
   const datePart = new Date().toISOString().slice(2, 10).replace(/-/g, '');
   const rand = randomBytes(2).toString('hex').toUpperCase();
@@ -140,7 +149,7 @@ export async function createDoctorAppointment(input: {
 
   if (isOnline) {
     const stripe = getStripeClient();
-    const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
+    const clientUrl = getPrimaryClientUrl();
     const session = await stripe.checkout.sessions.create({
       mode: 'payment',
       expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
@@ -249,7 +258,7 @@ export async function createPackageBooking(input: {
 
   if (isOnline) {
     const stripe = getStripeClient();
-    const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
+    const clientUrl = getPrimaryClientUrl();
     const session = await stripe.checkout.sessions.create({
       mode: 'payment',
       expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
@@ -445,4 +454,112 @@ export async function cancelAppointment(input: {
   });
 
   return { appointment: updated, refundRequested: eligibleForRefund };
+}
+
+/**
+ * Allows a patient whose doctor is on leave to switch their confirmed appointment
+ * directly to the Admin-suggested backup doctor on the same date.
+ */
+export async function switchAppointmentToBackupDoctor(input: {
+  appointmentId: string;
+  patientId: string;
+  patientUserId: string;
+  preferredStartTime?: string;
+}) {
+  const existing = await prisma.appointment.findFirst({
+    where: { id: input.appointmentId, patientId: input.patientId },
+    include: { doctor: true },
+  });
+
+  if (!existing) throw new AppError(404, 'Appointment not found');
+  if (existing.status !== AppointmentStatus.CONFIRMED) {
+    throw new AppError(400, 'Only confirmed appointments can be switched to a backup doctor');
+  }
+  if (!existing.doctorId) {
+    throw new AppError(400, 'Health package bookings do not use backup doctors');
+  }
+
+  const leave = await prisma.doctorLeave.findFirst({
+    where: {
+      doctorId: existing.doctorId,
+      date: existing.appointmentDate,
+      backupDoctorId: { not: null },
+    },
+    include: {
+      backupDoctor: { select: { id: true, fullName: true, roomNumber: true, userId: true, isActive: true } },
+    },
+  });
+
+  if (!leave || !leave.backupDoctor || !leave.backupDoctor.isActive) {
+    throw new AppError(400, 'No active backup doctor has been assigned for this leave date');
+  }
+
+  const dateStr = existing.appointmentDate.toISOString().slice(0, 10);
+  const availability = await getDoctorAvailableSlots(leave.backupDoctor.id, dateStr);
+  if (!availability || availability.onLeave) {
+    throw new AppError(400, 'Suggested backup doctor has no open OPD schedule on this date');
+  }
+
+  const openSlots = availability.slots.filter((s) => s.available);
+  if (openSlots.length === 0) {
+    throw new AppError(409, 'Suggested backup doctor has no available slots left on this date');
+  }
+
+  const requestedSlot =
+    (input.preferredStartTime && openSlots.find((s) => s.time === input.preferredStartTime)) ||
+    openSlots.find((s) => s.time === existing.startTime) ||
+    openSlots[0];
+
+  let updated;
+  try {
+    updated = await prisma.$transaction(async (tx) => {
+      await tx.appointment.updateMany({
+        where: {
+          doctorId: leave.backupDoctor!.id,
+          appointmentDate: existing.appointmentDate,
+          startTime: requestedSlot.time,
+          status: AppointmentStatus.PENDING_PAYMENT,
+          holdExpiresAt: { lt: new Date() },
+        },
+        data: { status: AppointmentStatus.EXPIRED },
+      });
+
+      return tx.appointment.update({
+        where: { id: existing.id },
+        data: {
+          doctorId: leave.backupDoctor!.id,
+          startTime: requestedSlot.time,
+        },
+        include: { doctor: true, payment: true },
+      });
+    });
+  } catch (err) {
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
+      throw new AppError(409, 'Backup doctor slot was just booked; please retry');
+    }
+    throw err;
+  }
+
+  await Promise.all([
+    createNotification({
+      userId: input.patientUserId,
+      title: 'Switched to Backup Doctor',
+      body: `Appointment ${existing.bookingCode} moved to ${leave.backupDoctor.fullName} (${leave.backupDoctor.roomNumber}) on ${dateStr} at ${formatTime12h(
+        requestedSlot.time
+      )}.`,
+      type: 'BACKUP_DOCTOR_ACCEPTED',
+      link: '/patient/appointments',
+    }),
+    createNotification({
+      userId: leave.backupDoctor.userId,
+      title: 'Backup OPD Appointment Assigned',
+      body: `Patient switched to your OPD on ${dateStr} at ${formatTime12h(
+        requestedSlot.time
+      )} (${existing.bookingCode}).`,
+      type: 'NEW_APPOINTMENT',
+      link: '/doctor',
+    }),
+  ]);
+
+  return updated;
 }

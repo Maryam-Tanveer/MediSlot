@@ -3,8 +3,10 @@ import {
   ArrowRight,
   BadgeCheck,
   Building2,
+  ChevronDown,
   Clock,
   CreditCard,
+  HelpCircle,
   MapPin,
   Megaphone,
   Package,
@@ -52,12 +54,33 @@ interface HomeDataResponse {
   }>;
 }
 
+const HOME_FAQS = [
+  {
+    q: 'Are MediSlot appointments online video calls or in-person visits?',
+    a: 'All MediSlot consultations are strictly in-person OPD hospital checkups. Once booked, bring your digital QR Appointment Slip to the reception counter for vitals screening and room check-in.',
+  },
+  {
+    q: 'What is the difference between Pay Online and Pay at Hospital?',
+    a: 'Pay Online reserves your slot with a 10-minute Stripe checkout hold and marks your booking PAID automatically. Pay at Hospital confirms your slot right away and you pay in cash at the reception counter upon arrival.',
+  },
+  {
+    q: 'Can I reschedule or cancel an appointment?',
+    a: 'Yes. Free rescheduling and cancellation refund requests are available before the 2-hour cutoff prior to your scheduled checkup time (or anytime if your doctor takes leave).',
+  },
+  {
+    q: 'How does MediSlot verify doctors?',
+    a: 'Every doctor applying through Careers submits PMDC/medical license, degrees, experience letters, and CNIC privately to Hospital Admin. Patient-facing profiles show verified credentials and a "Verified & Licensed" badge while private IDs remain protected.',
+  },
+];
+
 export function HomePage() {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const [todayStr] = useState(() => new Date().toISOString().slice(0, 10));
   const [search, setSearch] = useState('');
   const [deptFilter, setDeptFilter] = useState('');
   const [bannerDismissed, setBannerDismissed] = useState(false);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [pkgTarget, setPkgTarget] = useState<HomeDataResponse['packages'][0] | null>(null);
   const [pkgDate, setPkgDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [pkgTime, setPkgTime] = useState('10:00');
@@ -432,7 +455,7 @@ export function HomePage() {
         ) : null}
 
         {/* Emergency & Campus Strip */}
-        <section className="mx-auto max-w-7xl px-4 pb-14 sm:px-6">
+        <section className="mx-auto max-w-7xl px-4 pb-12 sm:px-6">
           <div className="grid gap-6 rounded-2xl border border-light-outline bg-light-surface-card p-6 sm:grid-cols-3 dark:border-dark-outline dark:bg-dark-surface-card">
             <div className="flex items-start gap-3">
               <PhoneCall className="mt-0.5 h-5 w-5 text-light-on-primary-container dark:text-dark-primary" />
@@ -473,7 +496,87 @@ export function HomePage() {
             </div>
           </div>
         </section>
+
+        {/* Hospital Campus Map & FAQs */}
+        <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6">
+          <div className="grid gap-6 lg:grid-cols-12">
+            <div className="rounded-2xl border border-light-outline bg-light-surface-card p-6 lg:col-span-5 dark:border-dark-outline dark:bg-dark-surface-card">
+              <div className="flex items-center gap-2">
+                <MapPin className="h-4 w-4 text-light-primary dark:text-dark-primary" />
+                <h2 className="font-headline text-xl">Hospital Location &amp; OPD Campus</h2>
+              </div>
+              <p className="mt-1.5 text-xs text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                Main Boulevard Medical Complex, Gulberg III, Lahore • Gate 1: OPD &amp; Reception, Gate 2: 24/7 Emergency.
+              </p>
+              <div className="mt-4 overflow-hidden rounded-xl border border-light-outline dark:border-dark-outline">
+                <iframe
+                  title="MediSlot Hospital Campus Location"
+                  src="https://www.openstreetmap.org/export/embed.html?bbox=74.335%2C31.505%2C74.365%2C31.525&layer=mapnik"
+                  className="h-56 w-full border-0"
+                  loading="lazy"
+                />
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-light-outline bg-light-surface-card p-6 lg:col-span-7 dark:border-dark-outline dark:bg-dark-surface-card">
+              <div className="flex items-center gap-2">
+                <HelpCircle className="h-4 w-4 text-light-primary dark:text-dark-primary" />
+                <h2 className="font-headline text-xl">Frequently Asked Questions</h2>
+              </div>
+              <div className="mt-4 divide-y divide-light-outline dark:divide-dark-outline">
+                {HOME_FAQS.map((item, idx) => {
+                  const isOpen = openFaq === idx;
+                  return (
+                    <div key={item.q} className="py-3">
+                      <button
+                        type="button"
+                        onClick={() => setOpenFaq(isOpen ? null : idx)}
+                        className="flex w-full items-center justify-between gap-3 text-left text-sm font-semibold text-light-on-surface dark:text-dark-on-surface"
+                      >
+                        <span>{item.q}</span>
+                        <ChevronDown
+                          className={`h-4 w-4 shrink-0 text-light-on-surface-muted transition-transform ${
+                            isOpen ? 'rotate-180' : ''
+                          }`}
+                        />
+                      </button>
+                      {isOpen && (
+                        <p className="mt-2 text-xs leading-relaxed text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                          {item.a}
+                        </p>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
+
+      <footer className="border-t border-light-outline bg-light-surface-card dark:border-dark-outline dark:bg-dark-surface-card">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-6 text-xs text-light-on-surface-muted sm:px-6 dark:text-dark-on-surface-muted">
+          <div className="flex items-center gap-2">
+            <Building2 className="h-4 w-4 text-light-primary dark:text-dark-primary" />
+            <span className="font-semibold text-light-on-surface dark:text-dark-on-surface">
+              MediSlot Hospital OPD
+            </span>
+            <span>• Verified In-Person Specialist Care</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-4">
+            <Link to="/doctors" className="hover:text-light-primary dark:hover:text-dark-primary">
+              Find Doctors
+            </Link>
+            <Link to="/careers/apply" className="hover:text-light-primary dark:hover:text-dark-primary">
+              Apply as Doctor
+            </Link>
+            <Link to="/login" className="hover:text-light-primary dark:hover:text-dark-primary">
+              Patient / Staff Sign In
+            </Link>
+            <span className="font-mono">Emergency: +92 42 111-000-911</span>
+          </div>
+        </div>
+      </footer>
 
       {pkgTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
@@ -492,7 +595,7 @@ export function HomePage() {
                 <label className="mb-1 block font-semibold">Visit Date</label>
                 <input
                   type="date"
-                  min={new Date().toISOString().slice(0, 10)}
+                  min={todayStr}
                   value={pkgDate}
                   onChange={(e) => setPkgDate(e.target.value)}
                   className="w-full rounded-lg border border-light-outline bg-light-surface px-2.5 py-2 dark:border-dark-outline dark:bg-dark-surface"

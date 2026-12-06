@@ -21,6 +21,7 @@ import { publicRouter } from './routes/public.js';
 import { uploadsRouter } from './routes/uploads.js';
 import { webhooksRouter } from './routes/webhooks.js';
 import { createBulkNotifications, notifyAllAdmins } from './services/notificationService.js';
+import { expireStaleHoldsAndNotify } from './services/waitlistService.js';
 
 export const app = express();
 
@@ -93,15 +94,7 @@ app.use('/api', appointmentsRouter);
 // Vercel Hobby Daily Cron (runs 1x/day via vercel.json)
 app.get('/api/cron/daily', verifyCronSecret, async (_req, res) => {
   const now = new Date();
-  const expired = await prisma.appointment.updateMany({
-    where: {
-      status: 'PENDING_PAYMENT',
-      holdExpiresAt: { lt: now },
-    },
-    data: {
-      status: 'EXPIRED',
-    },
-  });
+  const { expiredCount, notifiedCount } = await expireStaleHoldsAndNotify();
 
   // Send daily appointment reminders for today and tomorrow
   const tomorrow = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1));
@@ -147,7 +140,7 @@ app.get('/api/cron/daily', verifyCronSecret, async (_req, res) => {
         title: 'Medical License Renewal Reminder',
         body: `Your medical license expires on ${doc.licenseExpiry.toISOString().slice(0, 10)}. Please renew and notify Admin.`,
         type: 'LICENSE_EXPIRY',
-        link: '/doctor/schedule',
+        link: '/doctor/profile',
       }))
     );
 
@@ -161,9 +154,57 @@ app.get('/api/cron/daily', verifyCronSecret, async (_req, res) => {
 
   res.json({
     ok: true,
-    expiredHoldsCleaned: expired.count,
+    expiredHoldsCleaned: expiredCount,
+    waitlistNotificationsSent: notifiedCount,
     remindersSent: upcomingAppointments.length,
     expiringLicenseAlerts: expiringDoctors.length,
+    ranAt: now.toISOString(),
+  });
+});
+
+// Frequent hold expiry + 2-hour prior appointment reminders endpoint (for external schedulers / Vercel Pro)
+app.get('/api/cron/reminders', verifyCronSecret, async (_req, res) => {
+  const now = new Date();
+  const { expiredCount, notifiedCount } = await expireStaleHoldsAndNotify();
+
+  const todayStr = now.toISOString().slice(0, 10);
+  const todayDate = new Date(`${todayStr}T00:00:00.000Z`);
+  const todaysConfirmed = await prisma.appointment.findMany({
+    where: {
+      status: 'CONFIRMED',
+      appointmentDate: todayDate,
+    },
+    include: {
+      patient: { select: { userId: true } },
+      doctor: { select: { fullName: true, roomNumber: true } },
+    },
+  });
+
+  const twoHourTargets = todaysConfirmed.filter((appt) => {
+    const apptMs = new Date(`${todayStr}T${appt.startTime}:00.000Z`).getTime();
+    const diffMins = (apptMs - now.getTime()) / 60000;
+    return diffMins >= 90 && diffMins <= 150;
+  });
+
+  if (twoHourTargets.length > 0) {
+    await createBulkNotifications(
+      twoHourTargets.map((appt) => ({
+        userId: appt.patient.userId,
+        title: '2-Hour Appointment Reminder',
+        body: `Your hospital checkup (${appt.bookingCode}) starts soon at ${appt.startTime}${
+          appt.doctor ? ` with ${appt.doctor.fullName} (${appt.doctor.roomNumber})` : ''
+        }. Please arrive 15 mins early with your QR slip.`,
+        type: 'APPOINTMENT_REMINDER_2H',
+        link: '/patient/appointments',
+      }))
+    );
+  }
+
+  res.json({
+    ok: true,
+    expiredHoldsCleaned: expiredCount,
+    waitlistNotificationsSent: notifiedCount,
+    twoHourRemindersSent: twoHourTargets.length,
     ranAt: now.toISOString(),
   });
 });

@@ -10,6 +10,7 @@ import { LoginPage } from './pages/auth/LoginPage';
 import { RegisterPage } from './pages/auth/RegisterPage';
 import { DoctorDashboardPage } from './pages/doctor/DoctorDashboardPage';
 import { DoctorEarningsPage } from './pages/doctor/DoctorEarningsPage';
+import { DoctorProfilePage } from './pages/doctor/DoctorProfilePage';
 import { DoctorSchedulePage } from './pages/doctor/DoctorSchedulePage';
 import { BookingCancelPage } from './pages/patient/BookingCancelPage';
 import { BookingSuccessPage } from './pages/patient/BookingSuccessPage';
@@ -112,6 +113,14 @@ export default function App() {
         element={
           <ProtectedRoute allowedRoles={['DOCTOR']}>
             <DoctorEarningsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/doctor/profile"
+        element={
+          <ProtectedRoute allowedRoles={['DOCTOR']}>
+            <DoctorProfilePage />
           </ProtectedRoute>
         }
       />

@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CheckCircle2, QrCode, Search, Stethoscope } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { Camera, CheckCircle2, QrCode, Search, Stethoscope, X } from 'lucide-react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { AppShell } from '../../components/AppShell';
 import { api, getApiErrorMessage } from '../../lib/api';
 import { formatCurrency } from '../../lib/globalPrefixes';
@@ -39,6 +39,9 @@ export function AdminCounterDeskPage() {
   const [sugar, setSugar] = useState('');
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [scannerOpen, setScannerOpen] = useState(false);
+  const [scannerError, setScannerError] = useState<string | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
 
   const { data: todayList } = useQuery({
     queryKey: ['admin-counter-today'],
@@ -109,6 +112,77 @@ export function AdminCounterDeskPage() {
     lookupMutation.mutate();
   };
 
+  useEffect(() => {
+    if (!scannerOpen) return;
+    let cancelled = false;
+    let stream: MediaStream | null = null;
+    let rafId = 0;
+
+    async function startScanner() {
+      setScannerError(null);
+      const BarcodeDetectorCtor = (
+        window as unknown as {
+          BarcodeDetector?: new (opts: { formats: string[] }) => {
+            detect: (source: HTMLVideoElement) => Promise<Array<{ rawValue?: string }>>;
+          };
+        }
+      ).BarcodeDetector;
+
+      if (!BarcodeDetectorCtor || !navigator.mediaDevices?.getUserMedia) {
+        setScannerError(
+          'Live camera QR scanning is not supported in this browser. Please paste or type the booking code below.'
+        );
+        return;
+      }
+
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'environment' },
+        });
+        if (cancelled || !videoRef.current) return;
+        videoRef.current.srcObject = stream;
+        await videoRef.current.play();
+
+        const detector = new BarcodeDetectorCtor({ formats: ['qr_code'] });
+        const tick = async () => {
+          if (cancelled || !videoRef.current) return;
+          try {
+            const codes = await detector.detect(videoRef.current);
+            const value = codes[0]?.rawValue?.trim();
+            if (value) {
+              setLookupCode(value);
+              setScannerOpen(false);
+              api
+                .get<{ appointment: CounterAppointment }>('/admin/counter/lookup', {
+                  params: { code: value },
+                })
+                .then((res) => {
+                  setError(null);
+                  selectAppointment(res.data.appointment);
+                })
+                .catch((err) => setError(getApiErrorMessage(err)));
+              return;
+            }
+          } catch {
+            // Continue frame scanning
+          }
+          rafId = requestAnimationFrame(() => void tick());
+        };
+        rafId = requestAnimationFrame(() => void tick());
+      } catch {
+        setScannerError('Camera access denied or unavailable. Enter the booking code manually.');
+      }
+    }
+
+    void startScanner();
+
+    return () => {
+      cancelled = true;
+      if (rafId) cancelAnimationFrame(rafId);
+      stream?.getTracks().forEach((t) => t.stop());
+    };
+  }, [scannerOpen]);
+
   return (
     <AppShell title="Counter Desk & Vitals" navItems={adminNavItems}>
       <div className="space-y-6">
@@ -131,6 +205,14 @@ export function AdminCounterDeskPage() {
                 className="w-full rounded-lg border border-light-outline bg-light-surface py-2.5 pr-3.5 pl-10 font-mono text-sm text-light-on-surface outline-none focus:border-light-primary dark:border-dark-outline dark:bg-dark-surface dark:text-dark-on-surface dark:focus:border-dark-primary"
               />
             </div>
+            <button
+              type="button"
+              onClick={() => setScannerOpen(true)}
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-light-outline bg-light-surface px-4 py-2.5 text-sm font-semibold text-light-on-surface transition-colors hover:border-light-primary dark:border-dark-outline dark:bg-dark-surface dark:text-dark-on-surface"
+            >
+              <Camera className="h-4 w-4" />
+              <span>Scan QR</span>
+            </button>
             <button
               type="submit"
               className="rounded-lg bg-light-primary px-5 py-2.5 text-sm font-semibold text-light-on-primary transition-colors hover:opacity-90 dark:bg-dark-primary dark:text-dark-on-primary"
@@ -342,6 +424,38 @@ export function AdminCounterDeskPage() {
           </section>
         </div>
       </div>
+
+      {scannerOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+          <div className="w-full max-w-md space-y-4 rounded-xl border border-light-outline bg-light-surface-card p-5 shadow-xl dark:border-dark-outline dark:bg-dark-surface-card">
+            <div className="flex items-center justify-between border-b border-light-outline pb-3 dark:border-dark-outline">
+              <div className="flex items-center gap-2">
+                <Camera className="h-4 w-4 text-light-primary dark:text-dark-primary" />
+                <h2 className="font-headline text-base font-normal">Camera QR Slip Scanner</h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setScannerOpen(false)}
+                className="rounded p-1 hover:bg-light-surface-muted dark:hover:bg-dark-surface-muted"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            {scannerError ? (
+              <p className="rounded-lg bg-light-amber-container p-3 text-xs text-light-on-amber-container dark:bg-dark-amber-container dark:text-dark-on-amber-container">
+                {scannerError}
+              </p>
+            ) : (
+              <div className="overflow-hidden rounded-lg border border-light-outline bg-black dark:border-dark-outline">
+                <video ref={videoRef} muted playsInline className="h-64 w-full object-cover" />
+              </div>
+            )}
+            <p className="text-xs text-light-on-surface-muted dark:text-dark-on-surface-muted">
+              Point the camera at the patient&apos;s MediSlot QR slip to auto-load check-in details.
+            </p>
+          </div>
+        </div>
+      )}
     </AppShell>
   );
 }

@@ -1,4 +1,5 @@
-import { Printer, X } from 'lucide-react';
+import { Printer, Receipt, X } from 'lucide-react';
+import { formatCurrency } from '../lib/globalPrefixes';
 
 export interface MedicineEntry {
   name: string;
@@ -25,6 +26,109 @@ export interface PrintablePrescription {
   };
   familyMember?: { fullName: string; relation: string } | null;
   appointment: { bookingCode: string; appointmentDate: string };
+}
+
+export interface PrintableReceipt {
+  bookingCode: string;
+  appointmentDate: string;
+  startTime: string;
+  paymentMethod: string;
+  doctor?: {
+    fullName: string;
+    roomNumber: string;
+    department?: { name: string };
+  } | null;
+  healthPackage?: { name: string } | null;
+  familyMember?: { fullName: string; relation: string } | null;
+  payment: {
+    amount: number;
+    status: string;
+    paidAt?: string | null;
+    method?: string;
+  };
+}
+
+export function PaymentReceiptPrintModal({
+  receipt,
+  patientName,
+  onClose,
+}: {
+  receipt: PrintableReceipt;
+  patientName: string;
+  onClose: () => void;
+}) {
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+      <div className="w-full max-w-md rounded-xl border border-light-outline bg-light-surface-card p-6 text-light-on-surface shadow-xl dark:border-dark-outline dark:bg-dark-surface-card dark:text-dark-on-surface">
+        <div className="flex items-center justify-between border-b border-light-outline pb-3 dark:border-dark-outline">
+          <div className="flex items-center gap-2">
+            <Receipt className="h-4 w-4 text-light-primary dark:text-dark-primary" />
+            <div>
+              <h2 className="text-base font-semibold">MediSlot Payment Receipt</h2>
+              <p className="font-mono text-xs text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                {receipt.bookingCode}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg p-1 hover:bg-light-surface-muted dark:hover:bg-dark-surface-muted"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        <div className="mt-4 space-y-2.5 rounded-xl border border-light-outline bg-light-surface p-4 text-xs dark:border-dark-outline dark:bg-dark-surface">
+          <div className="flex justify-between gap-2">
+            <span className="text-light-on-surface-muted dark:text-dark-on-surface-muted">Patient</span>
+            <span className="font-semibold">
+              {receipt.familyMember ? receipt.familyMember.fullName : patientName}
+            </span>
+          </div>
+          <div className="flex justify-between gap-2">
+            <span className="text-light-on-surface-muted dark:text-dark-on-surface-muted">Service</span>
+            <span className="font-semibold text-right">
+              {receipt.doctor?.fullName || receipt.healthPackage?.name}
+            </span>
+          </div>
+          <div className="flex justify-between gap-2">
+            <span className="text-light-on-surface-muted dark:text-dark-on-surface-muted">Schedule</span>
+            <span className="font-mono">
+              {receipt.appointmentDate.slice(0, 10)} • {receipt.startTime}
+            </span>
+          </div>
+          <div className="flex justify-between gap-2">
+            <span className="text-light-on-surface-muted dark:text-dark-on-surface-muted">Method</span>
+            <span className="font-mono">{receipt.paymentMethod.replace('_', ' ')}</span>
+          </div>
+          {receipt.payment.paidAt && (
+            <div className="flex justify-between gap-2">
+              <span className="text-light-on-surface-muted dark:text-dark-on-surface-muted">Paid On</span>
+              <span className="font-mono">{new Date(receipt.payment.paidAt).toLocaleString()}</span>
+            </div>
+          )}
+          <div className="flex justify-between border-t border-light-outline pt-2.5 text-sm font-semibold dark:border-dark-outline">
+            <span>Total Paid</span>
+            <span className="font-mono text-light-primary dark:text-dark-primary">
+              {formatCurrency(receipt.payment.amount)} ({receipt.payment.status})
+            </span>
+          </div>
+        </div>
+
+        <div className="mt-5 flex justify-end">
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-light-primary px-4 py-2 text-xs font-semibold text-light-on-primary hover:opacity-90 dark:bg-dark-primary dark:text-dark-on-primary"
+          >
+            <Printer className="h-3.5 w-3.5" />
+            <span>Print Receipt</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 export interface PrintableCertificate {

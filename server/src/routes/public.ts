@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { prisma } from '../lib/prisma.js';
 import { AppError } from '../middleware/errorHandler.js';
 import { getDoctorAvailableSlots } from '../services/slotEngine.js';
+import { expireStaleHoldsAndNotify } from '../services/waitlistService.js';
 
 export const publicRouter = Router();
 
@@ -172,7 +173,13 @@ publicRouter.get('/doctors/:id/slots', async (req, res) => {
     throw new AppError(400, 'Valid date (YYYY-MM-DD) query parameter is required');
   }
 
-  const result = await getDoctorAvailableSlots(String(req.params.id), dateStr);
+  const doctorId = String(req.params.id);
+  await expireStaleHoldsAndNotify({
+    doctorId,
+    appointmentDate: new Date(`${dateStr}T00:00:00.000Z`),
+  });
+
+  const result = await getDoctorAvailableSlots(doctorId, dateStr);
   if (!result) {
     throw new AppError(404, 'Doctor not found');
   }

@@ -1,10 +1,24 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CalendarClock, QrCode, RefreshCw, Users, XCircle } from 'lucide-react';
+import {
+  ArrowRightLeft,
+  BellRing,
+  CalendarClock,
+  QrCode,
+  Receipt,
+  RefreshCw,
+  Users,
+  XCircle,
+} from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AppShell } from '../../components/AppShell';
+import {
+  PaymentReceiptPrintModal,
+  type PrintableReceipt,
+} from '../../components/PrintableDocsModal';
 import { QrSlipModal, type SlipAppointment } from '../../components/QrSlipModal';
 import { SlotPicker } from '../../components/SlotPicker';
+import { useAuth } from '../../contexts/AuthContext';
 import { api, getApiErrorMessage } from '../../lib/api';
 import { formatCurrency } from '../../lib/globalPrefixes';
 import { patientNavItems } from '../../lib/navigation';
@@ -14,12 +28,37 @@ interface PatientAppointmentItem extends SlipAppointment {
   doctorId: string | null;
   lateNoticeMinutes: number | null;
   patientsAhead: number | null;
+  payment?: { amount: number; status: string; paidAt?: string | null; method?: string } | null;
+  leaveBackupSuggestion?: {
+    reason: string | null;
+    backupDoctor: {
+      id: string;
+      fullName: string;
+      roomNumber: string;
+      department: { name: string };
+    } | null;
+  } | null;
+}
+
+interface WaitlistItem {
+  id: string;
+  doctorId: string;
+  targetDate: string;
+  preferredTime: string | null;
+  status: string;
+  doctor: {
+    id: string;
+    fullName: string;
+    department: { name: string };
+  };
 }
 
 export function PatientAppointmentsPage() {
+  const { user } = useAuth();
   const queryClient = useQueryClient();
   const [todayStr] = useState(() => new Date().toISOString().slice(0, 10));
   const [slipAppt, setSlipAppt] = useState<PatientAppointmentItem | null>(null);
+  const [receiptTarget, setReceiptTarget] = useState<PrintableReceipt | null>(null);
   const [rescheduleTarget, setRescheduleTarget] = useState<PatientAppointmentItem | null>(null);
   const [newDate, setNewDate] = useState(todayStr);
   const [newTime, setNewTime] = useState('');
@@ -32,6 +71,13 @@ export function PatientAppointmentsPage() {
       (await api.get<{ appointments: PatientAppointmentItem[] }>('/appointments/my')).data
         .appointments,
     refetchInterval: 5000,
+  });
+
+  const { data: waitlists } = useQuery({
+    queryKey: ['my-waitlists'],
+    queryFn: async () =>
+      (await api.get<{ waitlist: WaitlistItem[] }>('/waitlist/my')).data.waitlist,
+    refetchInterval: 10000,
   });
 
   const rescheduleMutation = useMutation({
@@ -47,6 +93,17 @@ export function PatientAppointmentsPage() {
       setNotice('Appointment rescheduled successfully.');
       setRescheduleTarget(null);
       setNewTime('');
+      await queryClient.invalidateQueries({ queryKey: ['my-appointments'] });
+    },
+    onError: (err) => setError(getApiErrorMessage(err)),
+  });
+
+  const switchBackupMutation = useMutation({
+    mutationFn: async (appointmentId: string) =>
+      api.patch(`/appointments/${appointmentId}/switch-backup`, {}),
+    onSuccess: async () => {
+      setError(null);
+      setNotice('Switched to the suggested backup doctor cleanly.');
       await queryClient.invalidateQueries({ queryKey: ['my-appointments'] });
     },
     onError: (err) => setError(getApiErrorMessage(err)),
@@ -158,6 +215,28 @@ export function PatientAppointmentsPage() {
                       </button>
                     )}
 
+                    {appt.payment && appt.payment.status === 'PAID' && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setReceiptTarget({
+                            bookingCode: appt.bookingCode,
+                            appointmentDate: appt.appointmentDate,
+                            startTime: appt.startTime,
+                            paymentMethod: appt.paymentMethod,
+                            doctor: appt.doctor,
+                            healthPackage: appt.healthPackage,
+                            familyMember: appt.familyMember,
+                            payment: appt.payment!,
+                          })
+                        }
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-light-outline px-3.5 py-2 text-xs font-semibold hover:bg-light-surface-muted dark:border-dark-outline dark:hover:bg-dark-surface-muted"
+                      >
+                        <Receipt className="h-3.5 w-3.5" />
+                        <span>Receipt</span>
+                      </button>
+                    )}
+
                     {appt.status === 'CONFIRMED' && appt.doctorId && (
                       <button
                         type="button"
@@ -186,6 +265,32 @@ export function PatientAppointmentsPage() {
                   </div>
                 </div>
 
+                {appt.leaveBackupSuggestion && (
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-light-amber/40 bg-light-amber-container p-3.5 text-xs text-light-on-amber-container dark:border-dark-amber/40 dark:bg-dark-amber-container dark:text-dark-on-amber-container">
+                    <div>
+                      <p className="font-semibold">
+                        Doctor on Leave{appt.leaveBackupSuggestion.reason ? `: ${appt.leaveBackupSuggestion.reason}` : ''}
+                      </p>
+                      <p className="mt-0.5">
+                        {appt.leaveBackupSuggestion.backupDoctor
+                          ? `Suggested Backup Doctor: ${appt.leaveBackupSuggestion.backupDoctor.fullName} (${appt.leaveBackupSuggestion.backupDoctor.roomNumber})`
+                          : 'You can freely reschedule or cancel for a full refund.'}
+                      </p>
+                    </div>
+                    {appt.leaveBackupSuggestion.backupDoctor && (
+                      <button
+                        type="button"
+                        disabled={switchBackupMutation.isPending}
+                        onClick={() => switchBackupMutation.mutate(appt.id)}
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-light-primary px-3.5 py-2 font-semibold text-light-on-primary hover:opacity-90 disabled:opacity-50 dark:bg-dark-primary dark:text-dark-on-primary"
+                      >
+                        <ArrowRightLeft className="h-3.5 w-3.5" />
+                        <span>Switch to Backup Doctor</span>
+                      </button>
+                    )}
+                  </div>
+                )}
+
                 {(appt.patientsAhead !== null || appt.lateNoticeMinutes) && (
                   <div className="grid gap-3 sm:grid-cols-2">
                     {appt.patientsAhead !== null && (
@@ -212,9 +317,66 @@ export function PatientAppointmentsPage() {
             No appointments booked yet.
           </div>
         )}
+
+        {/* My Slot Waitlists */}
+        <section className="rounded-xl border border-light-outline bg-light-surface-card p-6 dark:border-dark-outline dark:bg-dark-surface-card">
+          <div className="flex items-center gap-2 border-b border-light-outline pb-3 dark:border-dark-outline">
+            <BellRing className="h-4 w-4 text-light-primary dark:text-dark-primary" />
+            <h2 className="font-headline text-lg font-normal">My Priority Slot Waitlist</h2>
+          </div>
+          {waitlists?.length ? (
+            <div className="mt-3 divide-y divide-light-outline text-xs dark:divide-dark-outline">
+              {waitlists.map((w) => (
+                <div key={w.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
+                  <div>
+                    <p className="text-sm font-semibold text-light-on-surface dark:text-dark-on-surface">
+                      {w.doctor.fullName}{' '}
+                      <span className="font-normal text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                        ({w.doctor.department.name})
+                      </span>
+                    </p>
+                    <p className="mt-0.5 font-mono text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                      Date: {w.targetDate.slice(0, 10)}
+                      {w.preferredTime ? ` • Preferred: ${w.preferredTime}` : ' • Any available slot'}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={`rounded px-2.5 py-0.5 font-mono font-medium ${
+                        w.status === 'NOTIFIED'
+                          ? 'bg-light-emerald-container text-light-on-emerald-container dark:bg-dark-emerald-container dark:text-dark-on-emerald-container'
+                          : 'bg-light-amber-container text-light-on-amber-container dark:bg-dark-amber-container dark:text-dark-on-amber-container'
+                      }`}
+                    >
+                      {w.status}
+                    </span>
+                    <Link
+                      to={`/doctors/${w.doctorId}`}
+                      className="rounded-lg bg-light-primary px-3 py-1.5 font-semibold text-light-on-primary hover:opacity-90 dark:bg-dark-primary dark:text-dark-on-primary"
+                    >
+                      Check Slots
+                    </Link>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="py-5 text-xs text-light-on-surface-muted dark:text-dark-on-surface-muted">
+              You have not joined any slot waitlists yet.
+            </p>
+          )}
+        </section>
       </div>
 
       {slipAppt && <QrSlipModal appointment={slipAppt} onClose={() => setSlipAppt(null)} />}
+
+      {receiptTarget && (
+        <PaymentReceiptPrintModal
+          receipt={receiptTarget}
+          patientName={user?.fullName || 'Patient'}
+          onClose={() => setReceiptTarget(null)}
+        />
+      )}
 
       {rescheduleTarget && rescheduleTarget.doctorId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">

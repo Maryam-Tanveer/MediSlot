@@ -50,6 +50,7 @@ interface QueueAppointment {
 export function DoctorDashboardPage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
+  const [nowMs] = useState(() => Date.now());
 
   const [selected, setSelected] = useState<QueueAppointment | null>(null);
   const [lateMins, setLateMins] = useState(20);
@@ -65,6 +66,13 @@ export function DoctorDashboardPage() {
   const [certRemarks, setCertRemarks] = useState('');
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const { data: profile } = useQuery({
+    queryKey: ['doctor-profile-alert'],
+    queryFn: async () =>
+      (await api.get<{ doctor: { licenseExpiry: string; licenseNumber: string } }>('/doctor/profile')).data
+        .doctor,
+  });
 
   const { data: queue, isLoading } = useQuery({
     queryKey: ['doctor-queue-today'],
@@ -156,9 +164,27 @@ export function DoctorDashboardPage() {
       : selected.patient.allergies
     : [];
 
+  const licenseDaysLeft = profile
+    ? Math.ceil(
+        (new Date(profile.licenseExpiry).getTime() - nowMs) / (1000 * 60 * 60 * 24)
+      )
+    : null;
+
   return (
     <AppShell title="Doctor OPD Queue" navItems={doctorNavItems}>
       <div className="space-y-5">
+        {licenseDaysLeft !== null && licenseDaysLeft <= 30 && (
+          <div className="flex items-center gap-2.5 rounded-xl border border-light-amber/40 bg-light-amber-container px-4 py-3 text-xs font-medium text-light-on-amber-container dark:border-dark-amber/40 dark:bg-dark-amber-container dark:text-dark-on-amber-container">
+            <AlertTriangle className="h-4 w-4 shrink-0" />
+            <span>
+              Medical License <span className="font-mono">{profile?.licenseNumber}</span>{' '}
+              {licenseDaysLeft <= 0
+                ? 'has expired.'
+                : `expires in ${licenseDaysLeft} day(s) (${profile?.licenseExpiry.slice(0, 10)}).`}{' '}
+              Please update Admin with renewed documents.
+            </span>
+          </div>
+        )}
         {/* Top Doctor Bar */}
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-light-outline bg-light-surface-card p-5 dark:border-dark-outline dark:bg-dark-surface-card">
           <div>

@@ -21,6 +21,7 @@ import {
   createDoctorAppointment,
   createPackageBooking,
   rescheduleAppointment,
+  switchAppointmentToBackupDoctor,
 } from '../services/bookingService.js';
 import { createNotification } from '../services/notificationService.js';
 
@@ -157,7 +158,43 @@ appointmentsRouter.get(
             },
           });
         }
-        return { ...appt, patientsAhead };
+
+        let leaveBackupSuggestion: {
+          reason: string | null;
+          backupDoctor: {
+            id: string;
+            fullName: string;
+            roomNumber: string;
+            department: { name: string };
+          } | null;
+        } | null = null;
+
+        if (appt.doctorId && appt.status === AppointmentStatus.CONFIRMED) {
+          const leave = await prisma.doctorLeave.findFirst({
+            where: {
+              doctorId: appt.doctorId,
+              date: appt.appointmentDate,
+            },
+            include: {
+              backupDoctor: {
+                select: {
+                  id: true,
+                  fullName: true,
+                  roomNumber: true,
+                  department: { select: { name: true } },
+                },
+              },
+            },
+          });
+          if (leave) {
+            leaveBackupSuggestion = {
+              reason: leave.reason,
+              backupDoctor: leave.backupDoctor,
+            };
+          }
+        }
+
+        return { ...appt, patientsAhead, leaveBackupSuggestion };
       })
     );
 
@@ -259,6 +296,23 @@ appointmentsRouter.patch(
       reason: (req.body as { reason?: string }).reason,
     });
     res.json(result);
+  }
+);
+
+appointmentsRouter.patch(
+  '/appointments/:id/switch-backup',
+  authenticateJWT,
+  requireRole(UserRole.PATIENT),
+  validateBody(z.object({ startTime: z.string().regex(/^\d{2}:\d{2}$/).optional() })),
+  async (req, res) => {
+    const patientId = requirePatientId(req.user!.patientId);
+    const updated = await switchAppointmentToBackupDoctor({
+      appointmentId: String(req.params.id),
+      patientId,
+      patientUserId: req.user!.id,
+      preferredStartTime: (req.body as { startTime?: string }).startTime,
+    });
+    res.json({ appointment: updated });
   }
 );
 

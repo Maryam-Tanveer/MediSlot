@@ -35,6 +35,7 @@ export const doctorNavItems: NavItem[] = [
   { to: '/doctor', label: 'OPD Queue', icon: <LayoutDashboard className="h-4 w-4" />, end: true },
   { to: '/doctor/schedule', label: 'Shifts & Leaves', icon: <Calendar className="h-4 w-4" /> },
   { to: '/doctor/earnings', label: 'Earnings', icon: <Wallet className="h-4 w-4" /> },
+  { to: '/doctor/profile', label: 'My Profile', icon: <UserRound className="h-4 w-4" /> },
 ];
 
 export const adminNavItems: NavItem[] = [
