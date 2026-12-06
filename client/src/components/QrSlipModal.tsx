@@ -28,70 +28,86 @@ export function QrSlipModal({
 }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-6 text-zinc-900 shadow-xl dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100">
-        <div className="flex items-center justify-between border-b border-zinc-200 pb-3 dark:border-zinc-800">
-          <h2 className="text-lg font-semibold">MediSlot Appointment Slip</h2>
-          <button type="button" onClick={onClose} className="rounded p-1 hover:bg-zinc-100 dark:hover:bg-zinc-800">
+      <div className="w-full max-w-sm rounded-xl border border-light-outline bg-light-surface-card p-6 text-light-on-surface shadow-xl dark:border-dark-outline dark:bg-dark-surface-card dark:text-dark-on-surface">
+        <div className="flex items-center justify-between border-b border-light-outline pb-3 dark:border-dark-outline">
+          <h2 className="text-lg font-semibold">OPD Check-In QR Slip</h2>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg p-1 hover:bg-light-surface-muted dark:hover:bg-dark-surface-muted"
+          >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         <div className="mt-5 flex flex-col items-center space-y-3 text-center">
-          <div className="rounded-xl border border-zinc-200 bg-white p-3">
+          <div className="rounded-xl border border-light-outline bg-white p-3.5 dark:border-dark-outline">
             <QRCodeSVG value={appointment.qrToken} size={156} />
           </div>
           <div>
-            <p className="text-xs text-zinc-500">Booking Code</p>
-            <p className="font-mono text-base font-bold tracking-wider">{appointment.bookingCode}</p>
+            <p className="text-xs font-medium text-light-on-surface-muted dark:text-dark-on-surface-muted">
+              Booking Code
+            </p>
+            <p className="font-mono text-base font-semibold tracking-wider tabular-nums">
+              {appointment.bookingCode}
+            </p>
           </div>
         </div>
 
-        <div className="mt-5 space-y-2 rounded-xl border border-zinc-200 bg-zinc-50 p-4 text-xs dark:border-zinc-800 dark:bg-zinc-950">
-          <div className="flex justify-between">
-            <span className="text-zinc-500">Service / Doctor</span>
-            <span className="font-semibold">
+        <div className="mt-4 space-y-2 rounded-xl border border-light-outline bg-light-surface p-4 text-xs dark:border-dark-outline dark:bg-dark-surface">
+          <div className="flex justify-between gap-2">
+            <span className="text-light-on-surface-muted dark:text-dark-on-surface-muted">
+              Service / Doctor
+            </span>
+            <span className="font-semibold text-right">
               {appointment.doctor?.fullName || appointment.healthPackage?.name}
             </span>
           </div>
           {appointment.doctor && (
-            <div className="flex justify-between">
-              <span className="text-zinc-500">Room / Location</span>
-              <span className="font-medium">{appointment.doctor.roomNumber}</span>
+            <div className="flex justify-between gap-2">
+              <span className="text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                OPD Room
+              </span>
+              <span className="font-mono font-medium">{appointment.doctor.roomNumber}</span>
             </div>
           )}
           {appointment.familyMember && (
-            <div className="flex justify-between">
-              <span className="text-zinc-500">Patient</span>
+            <div className="flex justify-between gap-2">
+              <span className="text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                Patient
+              </span>
               <span className="font-medium">
                 {appointment.familyMember.fullName} ({appointment.familyMember.relation})
               </span>
             </div>
           )}
-          <div className="flex justify-between">
-            <span className="text-zinc-500">Date &amp; Start Time</span>
-            <span className="font-semibold">
+          <div className="flex justify-between gap-2">
+            <span className="text-light-on-surface-muted dark:text-dark-on-surface-muted">
+              Date &amp; Start Time
+            </span>
+            <span className="font-mono font-semibold tabular-nums">
               {appointment.appointmentDate.slice(0, 10)} • {appointment.startTime}
             </span>
           </div>
-          <div className="flex justify-between">
-            <span className="text-zinc-500">Payment</span>
-            <span className="font-semibold">
-              {appointment.payment ? formatCurrency(appointment.payment.amount) : ''} (
-              {appointment.payment?.status || appointment.paymentMethod})
+          <div className="flex justify-between gap-2">
+            <span className="text-light-on-surface-muted dark:text-dark-on-surface-muted">
+              Payment
+            </span>
+            <span className="font-mono font-semibold tabular-nums">
+              {appointment.payment ? formatCurrency(appointment.payment.amount) : ''}{' '}
+              ({appointment.payment?.status || appointment.paymentMethod})
             </span>
           </div>
         </div>
 
-        <div className="mt-5 flex justify-end gap-2">
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 px-4 py-2 text-xs font-medium text-white dark:bg-teal-500 dark:text-zinc-950"
-          >
-            <Printer className="h-3.5 w-3.5" />
-            <span>Print / Save PDF</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => window.print()}
+          className="mt-5 flex w-full items-center justify-center gap-1.5 rounded-lg bg-light-primary py-2.5 text-sm font-semibold text-light-on-primary transition-opacity duration-120 hover:opacity-90 dark:bg-dark-primary dark:text-dark-on-primary"
+        >
+          <Printer className="h-4 w-4" />
+          <span>Print PDF Slip</span>
+        </button>
       </div>
     </div>
   );

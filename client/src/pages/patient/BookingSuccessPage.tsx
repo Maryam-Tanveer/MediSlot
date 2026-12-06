@@ -33,39 +33,50 @@ export function BookingSuccessPage() {
   });
 
   return (
-    <div className="min-h-screen bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
+    <div className="min-h-screen bg-light-surface text-light-on-surface dark:bg-dark-surface dark:text-dark-on-surface">
       <PublicHeader />
       <main className="mx-auto max-w-lg px-4 py-16">
-        <div className="rounded-2xl border border-zinc-200 bg-white p-7 text-center dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="rounded-xl border border-light-outline bg-light-surface-card p-7 text-center dark:border-dark-outline dark:bg-dark-surface-card">
           {isLoading ? (
             <div className="flex flex-col items-center gap-3 py-6">
-              <Loader2 className="h-8 w-8 animate-spin text-teal-600" />
-              <p className="text-sm text-zinc-500">Verifying your Stripe payment...</p>
+              <Loader2 className="h-8 w-8 animate-spin text-light-primary dark:text-dark-primary" />
+              <p className="text-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                Verifying your Stripe payment...
+              </p>
             </div>
           ) : isError || !data ? (
             <div className="space-y-4">
-              <p className="text-sm text-rose-600">Could not verify payment session.</p>
+              <p className="text-sm text-light-on-rose-container dark:text-dark-on-rose-container">
+                Could not verify payment session.
+              </p>
               <Link
                 to="/patient/appointments"
-                className="inline-block rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white"
+                className="inline-block rounded-lg bg-light-primary px-4 py-2 text-sm font-semibold text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary"
               >
                 Go to My Appointments
               </Link>
             </div>
           ) : (
             <div className="space-y-4">
-              <CheckCircle2 className="mx-auto h-10 w-10 text-teal-600 dark:text-teal-400" />
-              <h1 className="text-xl font-semibold">Appointment Confirmed!</h1>
-              <p className="text-sm text-zinc-600 dark:text-zinc-400">
-                Booking Code: <strong className="font-mono">{data.bookingCode}</strong>
+              <CheckCircle2 className="mx-auto h-10 w-10 text-emerald" />
+              <h1 className="font-headline text-2xl">Appointment Confirmed!</h1>
+              <p className="text-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                Booking Code:{' '}
+                <strong className="font-mono text-light-on-surface dark:text-dark-on-surface">
+                  {data.bookingCode}
+                </strong>
                 <br />
-                {data.doctor ? `${data.doctor.fullName} (${data.doctor.roomNumber})` : data.healthPackage?.name}
+                {data.doctor
+                  ? `${data.doctor.fullName} (${data.doctor.roomNumber})`
+                  : data.healthPackage?.name}
                 <br />
-                {data.appointmentDate.slice(0, 10)} at {data.startTime}
+                <span className="font-mono">
+                  {data.appointmentDate.slice(0, 10)} at {data.startTime}
+                </span>
               </p>
               <Link
                 to="/patient/appointments"
-                className="inline-block rounded-lg bg-teal-600 px-5 py-2.5 text-sm font-medium text-white dark:bg-teal-500 dark:text-zinc-950"
+                className="inline-block rounded-lg bg-light-primary px-5 py-2.5 text-sm font-semibold text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary"
               >
                 View QR Slip &amp; Appointments
               </Link>

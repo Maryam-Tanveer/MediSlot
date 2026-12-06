@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CalendarOff, Clock, Loader2, Plus, Trash2 } from 'lucide-react';
+import { CalendarOff, CheckCircle2, Clock, Loader2, Plus, Trash2 } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { AppShell } from '../../components/AppShell';
 import { api, getApiErrorMessage } from '../../lib/api';
@@ -116,21 +116,26 @@ export function DoctorSchedulePage() {
     <AppShell title="Shifts & Leaves" navItems={doctorNavItems}>
       <div className="space-y-6">
         {notice && (
-          <div className="rounded-lg border border-teal-200 bg-teal-50 px-4 py-2 text-sm text-teal-800 dark:border-teal-900 dark:bg-teal-950/40 dark:text-teal-300">
-            {notice}
+          <div className="flex items-center gap-2 rounded-lg border border-light-emerald/30 bg-light-emerald-container px-4 py-2.5 text-sm font-medium text-light-on-emerald-container dark:border-dark-emerald/30 dark:bg-dark-emerald-container dark:text-dark-on-emerald-container">
+            <CheckCircle2 className="h-4 w-4 shrink-0" />
+            <span>{notice}</span>
           </div>
         )}
         {error && (
-          <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-2 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
+          <div className="rounded-lg border border-light-rose/30 bg-light-rose-container px-4 py-2.5 text-sm font-medium text-light-on-rose-container dark:border-dark-rose/30 dark:bg-dark-rose-container dark:text-dark-on-rose-container">
             {error}
           </div>
         )}
 
-        <section className="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Clock className="h-4 w-4 text-teal-600 dark:text-teal-400" />
-              <h1 className="font-semibold">Multi-Shift Weekly OPD Schedule</h1>
+        <section className="rounded-xl border border-light-outline bg-light-surface-card p-6 dark:border-dark-outline dark:bg-dark-surface-card">
+          <div className="flex items-center justify-between border-b border-light-outline pb-4 dark:border-dark-outline">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-light-primary-container text-light-on-primary-container dark:bg-dark-primary-container dark:text-dark-on-primary-container">
+                <Clock className="h-4 w-4" />
+              </div>
+              <h1 className="font-headline text-lg font-normal text-light-on-surface dark:text-dark-on-surface">
+                Multi-Shift Weekly OPD Schedule
+              </h1>
             </div>
             <button
               type="button"
@@ -140,7 +145,7 @@ export function DoctorSchedulePage() {
                   { dayOfWeek: 1, label: 'Morning', startTime: '09:00', endTime: '13:00', isActive: true },
                 ])
               }
-              className="inline-flex items-center gap-1 text-xs font-medium text-teal-600"
+              className="inline-flex items-center gap-1 rounded-lg bg-light-primary-container px-3 py-1.5 text-xs font-semibold text-light-on-primary-container hover:opacity-90 dark:bg-dark-primary-container dark:text-dark-on-primary-container"
             >
               <Plus className="h-3.5 w-3.5" /> Add Shift
             </button>
@@ -148,7 +153,7 @@ export function DoctorSchedulePage() {
 
           <form onSubmit={handleSaveShifts} className="mt-4 space-y-2.5">
             {shifts.map((shift, idx) => (
-              <div key={idx} className="grid grid-cols-[1.2fr_1fr_1fr_1fr_auto] gap-2">
+              <div key={idx} className="grid grid-cols-1 gap-2 sm:grid-cols-[1.2fr_1fr_1fr_1fr_auto]">
                 <select
                   value={shift.dayOfWeek}
                   onChange={(e) =>
@@ -158,7 +163,7 @@ export function DoctorSchedulePage() {
                       )
                     )
                   }
-                  className="rounded-lg border border-zinc-300 bg-white px-2.5 py-2 text-xs dark:border-zinc-700 dark:bg-zinc-950"
+                  className="rounded-lg border border-light-outline bg-light-surface px-3 py-2 text-xs text-light-on-surface outline-none focus:border-light-primary dark:border-dark-outline dark:bg-dark-surface dark:text-dark-on-surface"
                 >
                   {WEEKDAY_NAMES.map((day, dIdx) => (
                     <option key={day} value={dIdx}>
@@ -174,7 +179,7 @@ export function DoctorSchedulePage() {
                     )
                   }
                   placeholder="Morning / Evening"
-                  className="rounded-lg border border-zinc-300 bg-white px-2.5 py-2 text-xs dark:border-zinc-700 dark:bg-zinc-950"
+                  className="rounded-lg border border-light-outline bg-light-surface px-3 py-2 text-xs text-light-on-surface outline-none focus:border-light-primary dark:border-dark-outline dark:bg-dark-surface dark:text-dark-on-surface"
                 />
                 <input
                   type="time"
@@ -184,7 +189,7 @@ export function DoctorSchedulePage() {
                       prev.map((s, i) => (i === idx ? { ...s, startTime: e.target.value } : s))
                     )
                   }
-                  className="rounded-lg border border-zinc-300 bg-white px-2.5 py-2 text-xs dark:border-zinc-700 dark:bg-zinc-950"
+                  className="rounded-lg border border-light-outline bg-light-surface px-3 py-2 font-mono text-xs text-light-on-surface outline-none focus:border-light-primary dark:border-dark-outline dark:bg-dark-surface dark:text-dark-on-surface"
                 />
                 <input
                   type="time"
@@ -194,23 +199,23 @@ export function DoctorSchedulePage() {
                       prev.map((s, i) => (i === idx ? { ...s, endTime: e.target.value } : s))
                     )
                   }
-                  className="rounded-lg border border-zinc-300 bg-white px-2.5 py-2 text-xs dark:border-zinc-700 dark:bg-zinc-950"
+                  className="rounded-lg border border-light-outline bg-light-surface px-3 py-2 font-mono text-xs text-light-on-surface outline-none focus:border-light-primary dark:border-dark-outline dark:bg-dark-surface dark:text-dark-on-surface"
                 />
                 <button
                   type="button"
                   onClick={() => setShifts((prev) => prev.filter((_, i) => i !== idx))}
-                  className="p-2 text-zinc-400 hover:text-rose-500"
+                  className="flex items-center justify-center rounded-lg border border-light-outline p-2 text-light-on-surface-muted transition-colors hover:border-light-rose hover:text-light-rose dark:border-dark-outline dark:text-dark-on-surface-muted dark:hover:border-dark-rose dark:hover:text-dark-rose"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
               </div>
             ))}
 
-            <div className="pt-2">
+            <div className="pt-3">
               <button
                 type="submit"
                 disabled={saveShiftsMutation.isPending || shifts.length === 0}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 px-4 py-2 text-xs font-medium text-white disabled:opacity-50 dark:bg-teal-500 dark:text-zinc-950"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-light-primary px-5 py-2.5 text-xs font-semibold text-light-on-primary transition-colors hover:opacity-90 disabled:opacity-50 dark:bg-dark-primary dark:text-dark-on-primary"
               >
                 {saveShiftsMutation.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 <span>Save Weekly Shifts</span>
@@ -219,10 +224,14 @@ export function DoctorSchedulePage() {
           </form>
         </section>
 
-        <section className="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
-          <div className="flex items-center gap-2">
-            <CalendarOff className="h-4 w-4 text-teal-600 dark:text-teal-400" />
-            <h2 className="font-semibold">Mark Leave / Unavailable Hours</h2>
+        <section className="rounded-xl border border-light-outline bg-light-surface-card p-6 dark:border-dark-outline dark:bg-dark-surface-card">
+          <div className="flex items-center gap-2.5 border-b border-light-outline pb-4 dark:border-dark-outline">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-light-amber-container text-light-on-amber-container dark:bg-dark-amber-container dark:text-dark-on-amber-container">
+              <CalendarOff className="h-4 w-4" />
+            </div>
+            <h2 className="font-headline text-lg font-normal text-light-on-surface dark:text-dark-on-surface">
+              Mark Leave / Unavailable Hours
+            </h2>
           </div>
 
           <form onSubmit={handleAddLeave} className="mt-4 grid gap-3 sm:grid-cols-4">
@@ -231,26 +240,26 @@ export function DoctorSchedulePage() {
               required
               value={leaveDate}
               onChange={(e) => setLeaveDate(e.target.value)}
-              className="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs dark:border-zinc-700 dark:bg-zinc-950"
+              className="rounded-lg border border-light-outline bg-light-surface px-3 py-2 text-xs text-light-on-surface outline-none focus:border-light-primary dark:border-dark-outline dark:bg-dark-surface dark:text-dark-on-surface"
             />
             <input
               type="time"
               placeholder="From (optional)"
               value={leaveStart}
               onChange={(e) => setLeaveStart(e.target.value)}
-              className="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs dark:border-zinc-700 dark:bg-zinc-950"
+              className="rounded-lg border border-light-outline bg-light-surface px-3 py-2 font-mono text-xs text-light-on-surface outline-none focus:border-light-primary dark:border-dark-outline dark:bg-dark-surface dark:text-dark-on-surface"
             />
             <input
               type="time"
               placeholder="To (optional)"
               value={leaveEnd}
               onChange={(e) => setLeaveEnd(e.target.value)}
-              className="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs dark:border-zinc-700 dark:bg-zinc-950"
+              className="rounded-lg border border-light-outline bg-light-surface px-3 py-2 font-mono text-xs text-light-on-surface outline-none focus:border-light-primary dark:border-dark-outline dark:bg-dark-surface dark:text-dark-on-surface"
             />
             <button
               type="submit"
               disabled={addLeaveMutation.isPending}
-              className="rounded-lg bg-teal-600 px-3 py-2 text-xs font-medium text-white dark:bg-teal-500 dark:text-zinc-950"
+              className="rounded-lg bg-light-primary px-4 py-2 text-xs font-semibold text-light-on-primary transition-colors hover:opacity-90 disabled:opacity-50 dark:bg-dark-primary dark:text-dark-on-primary"
             >
               Mark Leave
             </button>
@@ -258,16 +267,18 @@ export function DoctorSchedulePage() {
               placeholder="Reason (optional)"
               value={leaveReason}
               onChange={(e) => setLeaveReason(e.target.value)}
-              className="sm:col-span-4 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs dark:border-zinc-700 dark:bg-zinc-950"
+              className="rounded-lg border border-light-outline bg-light-surface px-3 py-2 text-xs text-light-on-surface outline-none focus:border-light-primary sm:col-span-4 dark:border-dark-outline dark:bg-dark-surface dark:text-dark-on-surface"
             />
           </form>
 
-          <div className="mt-4 divide-y divide-zinc-100 text-sm dark:divide-zinc-800">
+          <div className="mt-5 divide-y divide-light-outline text-sm dark:divide-dark-outline">
             {leavesData?.map((lv) => (
-              <div key={lv.id} className="flex items-center justify-between py-2">
+              <div key={lv.id} className="flex items-center justify-between py-3">
                 <div>
-                  <span className="font-medium">{lv.date.slice(0, 10)}</span>
-                  <span className="ml-2 text-xs text-zinc-500">
+                  <span className="font-mono font-semibold text-light-on-surface dark:text-dark-on-surface">
+                    {lv.date.slice(0, 10)}
+                  </span>
+                  <span className="ml-2.5 text-xs text-light-on-surface-muted dark:text-dark-on-surface-muted">
                     {lv.startTime && lv.endTime ? `${lv.startTime}–${lv.endTime}` : 'Full day'}
                     {lv.reason ? ` • ${lv.reason}` : ''}
                     {lv.backupDoctor ? ` • Backup: ${lv.backupDoctor.fullName}` : ''}
@@ -276,7 +287,7 @@ export function DoctorSchedulePage() {
                 <button
                   type="button"
                   onClick={() => deleteLeaveMutation.mutate(lv.id)}
-                  className="p-1 text-zinc-400 hover:text-rose-500"
+                  className="rounded p-1.5 text-light-on-surface-muted hover:text-light-rose dark:text-dark-on-surface-muted dark:hover:text-dark-rose"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>

@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Loader2, UserPlus } from 'lucide-react';
+import { CheckCircle2, Loader2, UserPlus } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { AppShell } from '../../components/AppShell';
 import { PhoneInput } from '../../components/PhoneInput';
@@ -17,9 +17,9 @@ interface DoctorOption {
 }
 
 export function AdminWalkInPage() {
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const [todayStr] = useState(() => new Date().toISOString().slice(0, 10));
   const [doctorId, setDoctorId] = useState('');
-  const [date, setDate] = useState(todayStr);
+  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [startTime, setStartTime] = useState('');
   const [patientName, setPatientName] = useState('');
   const [patientEmail, setPatientEmail] = useState('');
@@ -67,30 +67,42 @@ export function AdminWalkInPage() {
 
   return (
     <AppShell title="Walk-In Counter Booking" navItems={adminNavItems}>
-      <div className="max-w-3xl space-y-5 rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
-        <div className="flex items-center gap-2">
-          <UserPlus className="h-5 w-5 text-teal-600 dark:text-teal-400" />
-          <h1 className="text-lg font-semibold">Walk-In Patient Booking</h1>
+      <div className="max-w-3xl space-y-5 rounded-xl border border-light-outline bg-light-surface-card p-6 dark:border-dark-outline dark:bg-dark-surface-card">
+        <div className="border-b border-light-outline pb-4 dark:border-dark-outline">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-light-primary-container text-light-on-primary-container dark:bg-dark-primary-container dark:text-dark-on-primary-container">
+              <UserPlus className="h-4 w-4" />
+            </div>
+            <h1 className="font-headline text-xl font-normal text-light-on-surface dark:text-dark-on-surface">
+              Walk-In Patient Booking
+            </h1>
+          </div>
+          <p className="mt-1.5 text-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">
+            Books from the exact same real-time doctor slot pool so walk-in and online bookings never clash.
+          </p>
         </div>
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">
-          Books from the exact same real-time doctor slot pool so walk-in and online bookings never clash.
-        </p>
 
         {createdCode && (
-          <div className="rounded-lg border border-teal-200 bg-teal-50 px-4 py-2.5 text-sm text-teal-800 dark:border-teal-900 dark:bg-teal-950/40 dark:text-teal-300">
-            Walk-in booking created! Booking Code: <strong className="font-mono">{createdCode}</strong>
+          <div className="flex items-center gap-2 rounded-lg border border-light-emerald/30 bg-light-emerald-container px-4 py-3 text-sm font-medium text-light-on-emerald-container dark:border-dark-emerald/30 dark:bg-dark-emerald-container dark:text-dark-on-emerald-container">
+            <CheckCircle2 className="h-4 w-4 shrink-0" />
+            <span>
+              Walk-in booking created! Booking Code:{' '}
+              <strong className="font-mono">{createdCode}</strong>
+            </span>
           </div>
         )}
         {error && (
-          <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
+          <div className="rounded-lg border border-light-rose/30 bg-light-rose-container px-4 py-3 text-sm font-medium text-light-on-rose-container dark:border-dark-rose/30 dark:bg-dark-rose-container dark:text-dark-on-rose-container">
             {error}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-5">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-medium">Doctor</label>
+              <label className="mb-1.5 block text-xs font-semibold text-light-on-surface dark:text-dark-on-surface">
+                Doctor *
+              </label>
               <select
                 required
                 value={doctorId}
@@ -98,7 +110,7 @@ export function AdminWalkInPage() {
                   setDoctorId(e.target.value);
                   setStartTime('');
                 }}
-                className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
+                className="w-full rounded-lg border border-light-outline bg-light-surface px-3.5 py-2.5 text-sm text-light-on-surface outline-none focus:border-light-primary dark:border-dark-outline dark:bg-dark-surface dark:text-dark-on-surface dark:focus:border-dark-primary"
               >
                 <option value="">Select active doctor</option>
                 {doctors?.map((d) => (
@@ -109,7 +121,9 @@ export function AdminWalkInPage() {
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium">Date</label>
+              <label className="mb-1.5 block text-xs font-semibold text-light-on-surface dark:text-dark-on-surface">
+                Date *
+              </label>
               <input
                 type="date"
                 required
@@ -119,14 +133,16 @@ export function AdminWalkInPage() {
                   setDate(e.target.value);
                   setStartTime('');
                 }}
-                className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
+                className="w-full rounded-lg border border-light-outline bg-light-surface px-3.5 py-2.5 text-sm text-light-on-surface outline-none focus:border-light-primary dark:border-dark-outline dark:bg-dark-surface dark:text-dark-on-surface dark:focus:border-dark-primary"
               />
             </div>
           </div>
 
           {doctorId && (
             <div>
-              <label className="mb-1.5 block text-xs font-medium">Available Start Times</label>
+              <label className="mb-1.5 block text-xs font-semibold text-light-on-surface dark:text-dark-on-surface">
+                Available Start Times
+              </label>
               <SlotPicker
                 doctorId={doctorId}
                 date={date}
@@ -138,33 +154,37 @@ export function AdminWalkInPage() {
 
           <div className="grid gap-4 sm:grid-cols-3">
             <div>
-              <label className="mb-1 block text-xs font-medium">Patient Name</label>
+              <label className="mb-1.5 block text-xs font-semibold text-light-on-surface dark:text-dark-on-surface">
+                Patient Name *
+              </label>
               <input
                 required
                 value={patientName}
                 onChange={(e) => setPatientName(e.target.value)}
-                className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
+                className="w-full rounded-lg border border-light-outline bg-light-surface px-3.5 py-2.5 text-sm text-light-on-surface outline-none focus:border-light-primary dark:border-dark-outline dark:bg-dark-surface dark:text-dark-on-surface dark:focus:border-dark-primary"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium">Patient Email</label>
+              <label className="mb-1.5 block text-xs font-semibold text-light-on-surface dark:text-dark-on-surface">
+                Patient Email *
+              </label>
               <input
                 type="email"
                 required
                 value={patientEmail}
                 onChange={(e) => setPatientEmail(e.target.value)}
-                className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
+                className="w-full rounded-lg border border-light-outline bg-light-surface px-3.5 py-2.5 text-sm text-light-on-surface outline-none focus:border-light-primary dark:border-dark-outline dark:bg-dark-surface dark:text-dark-on-surface dark:focus:border-dark-primary"
               />
             </div>
             <PhoneInput label="Patient Phone" value={patientPhone} onChange={setPatientPhone} required />
           </div>
 
-          <label className="flex items-center gap-2 text-sm">
+          <label className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-light-outline bg-light-surface p-3.5 text-sm font-medium text-light-on-surface dark:border-dark-outline dark:bg-dark-surface dark:text-dark-on-surface">
             <input
               type="checkbox"
               checked={markPaid}
               onChange={(e) => setMarkPaid(e.target.checked)}
-              className="h-4 w-4 rounded border-zinc-300 text-teal-600"
+              className="h-4 w-4 rounded accent-light-primary dark:accent-dark-primary"
             />
             <span>Collect fee at counter now (mark Paid)</span>
           </label>
@@ -172,7 +192,7 @@ export function AdminWalkInPage() {
           <button
             type="submit"
             disabled={!startTime || walkInMutation.isPending}
-            className="inline-flex items-center gap-2 rounded-lg bg-teal-600 px-5 py-2.5 text-sm font-medium text-white disabled:opacity-50 dark:bg-teal-500 dark:text-zinc-950"
+            className="inline-flex items-center gap-2 rounded-lg bg-light-primary px-5 py-2.5 text-sm font-semibold text-light-on-primary transition-colors hover:opacity-90 disabled:opacity-50 dark:bg-dark-primary dark:text-dark-on-primary"
           >
             {walkInMutation.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
             <span>Confirm Walk-In Slot</span>

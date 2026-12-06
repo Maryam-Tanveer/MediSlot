@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CalendarClock, QrCode, RefreshCw, XCircle } from 'lucide-react';
+import { CalendarClock, QrCode, RefreshCw, Users, XCircle } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AppShell } from '../../components/AppShell';
@@ -18,9 +18,10 @@ interface PatientAppointmentItem extends SlipAppointment {
 
 export function PatientAppointmentsPage() {
   const queryClient = useQueryClient();
+  const [todayStr] = useState(() => new Date().toISOString().slice(0, 10));
   const [slipAppt, setSlipAppt] = useState<PatientAppointmentItem | null>(null);
   const [rescheduleTarget, setRescheduleTarget] = useState<PatientAppointmentItem | null>(null);
-  const [newDate, setNewDate] = useState(new Date().toISOString().slice(0, 10));
+  const [newDate, setNewDate] = useState(todayStr);
   const [newTime, setNewTime] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -30,7 +31,7 @@ export function PatientAppointmentsPage() {
     queryFn: async () =>
       (await api.get<{ appointments: PatientAppointmentItem[] }>('/appointments/my')).data
         .appointments,
-    refetchInterval: 5000, // 5-second smart polling for live OPD queue updates
+    refetchInterval: 5000,
   });
 
   const rescheduleMutation = useMutation({
@@ -71,79 +72,78 @@ export function PatientAppointmentsPage() {
   });
 
   return (
-    <AppShell title="My Appointments" navItems={patientNavItems}>
-      <div className="space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+    <AppShell title="My Appointments & Live Queue" navItems={patientNavItems}>
+      <div className="space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-xl font-semibold">My Appointments &amp; Live Queue</h1>
-            <p className="text-xs text-zinc-500">
+            <h1 className="font-headline text-[26px] lg:text-[34px]">
+              My Appointments &amp; Live Queue
+            </h1>
+            <p className="text-xs text-light-on-surface-muted dark:text-dark-on-surface-muted">
               Live queue refreshes every 5 seconds during hospital OPD hours.
             </p>
           </div>
           <Link
             to="/doctors"
-            className="rounded-lg bg-teal-600 px-4 py-2 text-xs font-medium text-white dark:bg-teal-500 dark:text-zinc-950"
+            className="rounded-lg bg-light-primary px-4 py-2.5 text-xs font-semibold text-light-on-primary transition-opacity hover:opacity-90 dark:bg-dark-primary dark:text-dark-on-primary"
           >
             Book New Appointment
           </Link>
         </div>
 
         {notice && (
-          <div className="rounded-lg border border-teal-200 bg-teal-50 px-4 py-2 text-sm text-teal-800 dark:border-teal-900 dark:bg-teal-950/40 dark:text-teal-300">
+          <div className="rounded-lg bg-light-emerald-container px-4 py-2.5 text-sm font-medium text-light-on-emerald-container dark:bg-dark-emerald-container dark:text-dark-on-emerald-container">
             {notice}
           </div>
         )}
         {error && (
-          <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-2 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
+          <div className="rounded-lg bg-light-rose-container px-4 py-2.5 text-sm font-medium text-light-on-rose-container dark:bg-dark-rose-container dark:text-dark-on-rose-container">
             {error}
           </div>
         )}
 
         {isLoading ? (
-          <p className="py-8 text-sm text-zinc-500">Loading appointments...</p>
+          <p className="py-8 text-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">
+            Loading appointments...
+          </p>
         ) : appointments?.length ? (
-          <div className="space-y-3">
+          <div className="space-y-4">
             {appointments.map((appt) => (
-              <div
+              <article
                 key={appt.id}
-                className="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900"
+                className="flex flex-col gap-4 rounded-xl border border-light-outline bg-light-surface-card p-6 dark:border-dark-outline dark:bg-dark-surface-card"
               >
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-xs font-semibold text-zinc-500">
+                      <span className="rounded bg-light-surface-muted px-2.5 py-0.5 font-mono text-xs font-medium dark:bg-dark-surface-muted">
                         {appt.bookingCode}
                       </span>
-                      <span className="rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-700 dark:bg-teal-950/60 dark:text-teal-300">
+                      <span className="rounded-full bg-light-emerald-container px-2.5 py-0.5 text-xs font-medium text-light-on-emerald-container dark:bg-dark-emerald-container dark:text-dark-on-emerald-container">
                         {appt.status.replace('_', ' ')}
                       </span>
                       {appt.payment && (
-                        <span className="rounded bg-zinc-100 px-2 py-0.5 text-xs dark:bg-zinc-800">
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 font-mono text-xs font-medium tabular-nums ${
+                            appt.payment.status === 'PAID'
+                              ? 'bg-light-emerald-container text-light-on-emerald-container dark:bg-dark-emerald-container dark:text-dark-on-emerald-container'
+                              : 'bg-light-amber-container text-light-on-amber-container dark:bg-dark-amber-container dark:text-dark-on-amber-container'
+                          }`}
+                        >
                           {formatCurrency(appt.payment.amount)} • {appt.payment.status}
                         </span>
                       )}
                     </div>
-                    <h2 className="mt-1.5 font-semibold">
+
+                    <h2 className="pt-1 text-lg font-semibold">
                       {appt.doctor?.fullName || appt.healthPackage?.name}
                     </h2>
-                    <p className="text-xs text-zinc-600 dark:text-zinc-400">
-                      {appt.appointmentDate.slice(0, 10)} at {appt.startTime}
+                    <p className="text-[13px] text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                      {appt.appointmentDate.slice(0, 10)} • Start Time:{' '}
+                      <span className="font-mono font-medium">{appt.startTime}</span>
                       {appt.doctor ? ` • ${appt.doctor.roomNumber}` : ''}
-                      {appt.familyMember ? ` • Patient: ${appt.familyMember.fullName}` : ''}
+                      {appt.familyMember ? ` • For: ${appt.familyMember.fullName}` : ''}
                     </p>
-                    {appt.patientsAhead !== null && (
-                      <p className="mt-1.5 inline-flex items-center gap-1 rounded bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">
-                        <CalendarClock className="h-3.5 w-3.5" />
-                        <span>
-                          Live Queue: {appt.patientsAhead} checked-in patient(s) ahead of you
-                        </span>
-                      </p>
-                    )}
-                    {appt.lateNoticeMinutes && (
-                      <p className="mt-1 text-xs font-medium text-amber-600 dark:text-amber-400">
-                        Doctor notice: Running approximately {appt.lateNoticeMinutes} minutes late.
-                      </p>
-                    )}
                   </div>
 
                   <div className="flex flex-wrap gap-2">
@@ -151,7 +151,7 @@ export function PatientAppointmentsPage() {
                       <button
                         type="button"
                         onClick={() => setSlipAppt(appt)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-zinc-300 px-3 py-1.5 text-xs font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-light-primary px-3.5 py-2 text-xs font-semibold text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary"
                       >
                         <QrCode className="h-3.5 w-3.5" />
                         <span>QR Slip</span>
@@ -166,7 +166,7 @@ export function PatientAppointmentsPage() {
                           setNewDate(appt.appointmentDate.slice(0, 10));
                           setNewTime('');
                         }}
-                        className="inline-flex items-center gap-1 rounded-lg border border-zinc-300 px-3 py-1.5 text-xs font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-light-outline px-3.5 py-2 text-xs font-semibold hover:bg-light-surface-muted dark:border-dark-outline dark:hover:bg-dark-surface-muted"
                       >
                         <RefreshCw className="h-3.5 w-3.5" />
                         <span>Reschedule</span>
@@ -177,7 +177,7 @@ export function PatientAppointmentsPage() {
                       <button
                         type="button"
                         onClick={() => cancelMutation.mutate(appt.id)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-rose-300 px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-300 dark:hover:bg-rose-950/40"
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-light-rose-container px-3.5 py-2 text-xs font-semibold text-light-on-rose-container dark:bg-dark-rose-container dark:text-dark-on-rose-container"
                       >
                         <XCircle className="h-3.5 w-3.5" />
                         <span>Cancel</span>
@@ -185,11 +185,30 @@ export function PatientAppointmentsPage() {
                     )}
                   </div>
                 </div>
-              </div>
+
+                {(appt.patientsAhead !== null || appt.lateNoticeMinutes) && (
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    {appt.patientsAhead !== null && (
+                      <div className="flex items-center gap-2.5 rounded-lg bg-light-primary-container p-3 text-xs font-medium text-light-on-primary-container dark:bg-dark-primary-container dark:text-dark-on-primary-container">
+                        <Users className="h-4 w-4 shrink-0" />
+                        <span>
+                          Live Queue: {appt.patientsAhead} checked-in patient(s) ahead of you
+                        </span>
+                      </div>
+                    )}
+                    {appt.lateNoticeMinutes && (
+                      <div className="flex items-center gap-2.5 rounded-lg bg-light-amber-container p-3 text-xs font-medium text-light-on-amber-container dark:bg-dark-amber-container dark:text-dark-on-amber-container">
+                        <CalendarClock className="h-4 w-4 shrink-0" />
+                        <span>Doctor running {appt.lateNoticeMinutes} mins late</span>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </article>
             ))}
           </div>
         ) : (
-          <div className="rounded-xl border border-zinc-200 bg-white p-10 text-center text-sm text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900">
+          <div className="rounded-xl border border-light-outline bg-light-surface-card p-10 text-center text-sm text-light-on-surface-muted dark:border-dark-outline dark:bg-dark-surface-card dark:text-dark-on-surface-muted">
             No appointments booked yet.
           </div>
         )}
@@ -199,17 +218,19 @@ export function PatientAppointmentsPage() {
 
       {rescheduleTarget && rescheduleTarget.doctorId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md space-y-4 rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
-            <h2 className="text-lg font-semibold">Free Reschedule</h2>
+          <div className="w-full max-w-md space-y-4 rounded-xl border border-light-outline bg-light-surface-card p-6 shadow-xl dark:border-dark-outline dark:bg-dark-surface-card">
+            <h2 className="border-b border-light-outline pb-3 text-lg font-semibold dark:border-dark-outline">
+              Free Reschedule
+            </h2>
             <input
               type="date"
-              min={new Date().toISOString().slice(0, 10)}
+              min={todayStr}
               value={newDate}
               onChange={(e) => {
                 setNewDate(e.target.value);
                 setNewTime('');
               }}
-              className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
+              className="w-full rounded-lg border border-light-outline bg-light-surface px-3 py-2 text-sm dark:border-dark-outline dark:bg-dark-surface"
             />
             <SlotPicker
               doctorId={rescheduleTarget.doctorId}
@@ -221,7 +242,7 @@ export function PatientAppointmentsPage() {
               <button
                 type="button"
                 onClick={() => setRescheduleTarget(null)}
-                className="rounded-lg border border-zinc-300 px-4 py-2 text-xs dark:border-zinc-700"
+                className="rounded-lg border border-light-outline px-4 py-2 text-xs font-semibold dark:border-dark-outline"
               >
                 Close
               </button>
@@ -229,7 +250,7 @@ export function PatientAppointmentsPage() {
                 type="button"
                 disabled={!newTime || rescheduleMutation.isPending}
                 onClick={() => rescheduleMutation.mutate()}
-                className="rounded-lg bg-teal-600 px-4 py-2 text-xs font-medium text-white disabled:opacity-50 dark:bg-teal-500 dark:text-zinc-950"
+                className="rounded-lg bg-light-primary px-4 py-2 text-xs font-semibold text-light-on-primary disabled:opacity-50 dark:bg-dark-primary dark:text-dark-on-primary"
               >
                 Confirm Reschedule
               </button>

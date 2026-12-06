@@ -1,4 +1,4 @@
-import { Loader2, Stethoscope } from 'lucide-react';
+import { Building2, Loader2 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { PhoneInput } from '../../components/PhoneInput';
@@ -33,37 +33,45 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
-      <div className="flex items-center justify-between px-6 py-4">
-        <Link
-          to="/"
-          className="flex items-center gap-2 text-lg font-semibold text-teal-600 dark:text-teal-400"
-        >
-          <Stethoscope className="h-5 w-5" />
-          <span>MediSlot</span>
-        </Link>
-        <ThemeToggle />
-      </div>
+    <div className="flex min-h-screen flex-col items-center justify-center bg-light-surface px-4 py-8 text-light-on-surface dark:bg-dark-surface dark:text-dark-on-surface">
+      <div className="flex w-full max-w-md flex-col gap-6">
+        <div className="flex items-center justify-between">
+          <Link to="/" className="flex items-center gap-2.5">
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary">
+              <Building2 className="h-[18px] w-[18px]" />
+            </span>
+            <span className="font-headline text-2xl tracking-[-0.15px]">MediSlot</span>
+          </Link>
+          <ThemeToggle />
+        </div>
 
-      <div className="flex flex-1 items-center justify-center px-4 py-8">
-        <div className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-7 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-          <h1 className="text-xl font-semibold">Create Patient Account</h1>
-          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-            Book OPD appointments and manage family medical records.
+        <div className="rounded-xl border border-light-outline bg-light-surface-card p-6 sm:p-7 dark:border-dark-outline dark:bg-dark-surface-card">
+          <div className="grid grid-cols-2 rounded-lg bg-light-surface-muted p-1 text-center text-sm font-semibold dark:bg-dark-surface-muted">
+            <Link
+              to="/login"
+              className="rounded-md py-2 text-light-on-surface-muted hover:text-light-on-surface dark:text-dark-on-surface-muted dark:hover:text-dark-on-surface"
+            >
+              Sign In
+            </Link>
+            <span className="rounded-md bg-light-surface-card py-2 text-light-on-surface dark:bg-dark-surface-card dark:text-dark-on-surface">
+              Register
+            </span>
+          </div>
+
+          <h1 className="mt-5 font-headline text-2xl">Create Patient Account</h1>
+          <p className="mt-1 text-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">
+            Book in-person OPD appointments and manage family records.
           </p>
 
           {error && (
-            <div className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300">
+            <div className="mt-4 rounded-lg bg-light-rose-container px-3.5 py-2.5 text-xs font-medium text-light-on-rose-container dark:bg-dark-rose-container dark:text-dark-on-rose-container">
               {error}
             </div>
           )}
 
           <form onSubmit={(e) => void handleSubmit(e)} className="mt-5 space-y-4">
             <div>
-              <label
-                htmlFor="fullName"
-                className="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300"
-              >
+              <label htmlFor="fullName" className="mb-1.5 block text-xs font-semibold">
                 Full name
               </label>
               <input
@@ -73,15 +81,12 @@ export function RegisterPage() {
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="Ayesha Khan"
-                className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                className="w-full rounded-lg border border-light-outline bg-light-surface px-3 py-2.5 text-sm outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary dark:border-dark-outline dark:bg-dark-surface dark:focus:border-dark-primary dark:focus:ring-dark-primary"
               />
             </div>
 
             <div>
-              <label
-                htmlFor="email"
-                className="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300"
-              >
+              <label htmlFor="email" className="mb-1.5 block text-xs font-semibold">
                 Email address
               </label>
               <input
@@ -91,7 +96,7 @@ export function RegisterPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="ayesha@example.com"
-                className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                className="w-full rounded-lg border border-light-outline bg-light-surface px-3 py-2.5 text-sm outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary dark:border-dark-outline dark:bg-dark-surface dark:focus:border-dark-primary dark:focus:ring-dark-primary"
               />
             </div>
 
@@ -104,10 +109,7 @@ export function RegisterPage() {
             />
 
             <div>
-              <label
-                htmlFor="password"
-                className="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300"
-              >
+              <label htmlFor="password" className="mb-1.5 block text-xs font-semibold">
                 Password
               </label>
               <input
@@ -118,29 +120,19 @@ export function RegisterPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="At least 8 characters"
-                className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                className="w-full rounded-lg border border-light-outline bg-light-surface px-3 py-2.5 text-sm outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary dark:border-dark-outline dark:bg-dark-surface dark:focus:border-dark-primary dark:focus:ring-dark-primary"
               />
             </div>
 
             <button
               type="submit"
               disabled={submitting}
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-teal-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-teal-700 disabled:opacity-60 dark:bg-teal-500 dark:text-zinc-950 dark:hover:bg-teal-400"
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-light-primary px-4 py-2.5 text-sm font-semibold text-light-on-primary transition-opacity duration-120 hover:opacity-90 disabled:opacity-60 dark:bg-dark-primary dark:text-dark-on-primary"
             >
               {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-              <span>{submitting ? 'Creating account...' : 'Create account'}</span>
+              <span>{submitting ? 'Creating account...' : 'Create Account'}</span>
             </button>
           </form>
-
-          <p className="mt-5 text-center text-sm text-zinc-600 dark:text-zinc-400">
-            Already registered?{' '}
-            <Link
-              to="/login"
-              className="font-medium text-teal-600 hover:underline dark:text-teal-400"
-            >
-              Sign in
-            </Link>
-          </p>
         </div>
       </div>
     </div>

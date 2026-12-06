@@ -30,51 +30,71 @@ export function DoctorEarningsPage() {
     <AppShell title="Earnings & Payouts" navItems={doctorNavItems}>
       <div className="space-y-6">
         <div className="grid gap-4 sm:grid-cols-3">
-          <div className="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
-            <p className="text-xs text-zinc-500">Consultation Fee</p>
-            <p className="mt-1 text-xl font-semibold">
+          <div className="rounded-xl border border-light-outline bg-light-surface-card p-5 dark:border-dark-outline dark:bg-dark-surface-card">
+            <p className="text-xs font-medium text-light-on-surface-muted dark:text-dark-on-surface-muted">
+              Consultation Fee
+            </p>
+            <p className="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-light-on-surface dark:text-dark-on-surface">
               {data?.doctor ? formatCurrency(data.doctor.consultationFee) : '-'}
             </p>
           </div>
-          <div className="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
-            <p className="text-xs text-zinc-500">Your Fee Split Share</p>
-            <p className="mt-1 text-xl font-semibold">
+          <div className="rounded-xl border border-light-outline bg-light-surface-card p-5 dark:border-dark-outline dark:bg-dark-surface-card">
+            <p className="text-xs font-medium text-light-on-surface-muted dark:text-dark-on-surface-muted">
+              Your Fee Split Share
+            </p>
+            <p className="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-light-primary dark:text-dark-primary">
               {data?.doctor ? `${data.doctor.feeSplitPercent}%` : '-'}
             </p>
           </div>
-          <div className="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
-            <p className="text-xs text-zinc-500">Completed Paid Visits</p>
-            <p className="mt-1 text-xl font-semibold">{data?.paidCompletedCount ?? 0}</p>
+          <div className="rounded-xl border border-light-outline bg-light-surface-card p-5 dark:border-dark-outline dark:bg-dark-surface-card">
+            <p className="text-xs font-medium text-light-on-surface-muted dark:text-dark-on-surface-muted">
+              Completed Paid Visits
+            </p>
+            <p className="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-light-on-surface dark:text-dark-on-surface">
+              {data?.paidCompletedCount ?? 0}
+            </p>
           </div>
         </div>
 
-        <section className="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
-          <div className="flex items-center gap-2">
-            <Wallet className="h-4 w-4 text-teal-600 dark:text-teal-400" />
-            <h1 className="font-semibold">Monthly Payout Statements</h1>
+        <section className="rounded-xl border border-light-outline bg-light-surface-card p-6 dark:border-dark-outline dark:bg-dark-surface-card">
+          <div className="flex items-center gap-2.5 border-b border-light-outline pb-4 dark:border-dark-outline">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-light-primary-container text-light-on-primary-container dark:bg-dark-primary-container dark:text-dark-on-primary-container">
+              <Wallet className="h-4 w-4" />
+            </div>
+            <h1 className="font-headline text-lg font-normal text-light-on-surface dark:text-dark-on-surface">
+              Monthly Payout Statements
+            </h1>
           </div>
-          <div className="mt-4 divide-y divide-zinc-100 text-sm dark:divide-zinc-800">
+          <div className="mt-4 divide-y divide-light-outline text-sm dark:divide-dark-outline">
             {data?.payouts?.length ? (
               data.payouts.map((p) => (
-                <div key={p.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
+                <div key={p.id} className="flex flex-wrap items-center justify-between gap-2 py-3.5">
                   <div>
-                    <span className="font-semibold">{p.month}</span>
-                    <span className="ml-2 text-xs text-zinc-500">
+                    <span className="font-mono font-semibold text-light-on-surface dark:text-dark-on-surface">
+                      {p.month}
+                    </span>
+                    <span className="ml-2.5 text-xs text-light-on-surface-muted dark:text-dark-on-surface-muted">
                       ({p.totalAppointments} visits • Gross {formatCurrency(p.grossAmount)})
                     </span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="font-semibold text-teal-600 dark:text-teal-400">
+                    <span className="font-mono font-semibold tabular-nums text-light-primary dark:text-dark-primary">
                       Your Share: {formatCurrency(p.doctorAmount)}
                     </span>
-                    <span className="rounded bg-zinc-100 px-2 py-0.5 text-xs dark:bg-zinc-800">
+                    <span
+                      className={`rounded px-2.5 py-0.5 font-mono text-xs font-medium ${
+                        p.status === 'PAID'
+                          ? 'bg-light-emerald-container text-light-on-emerald-container dark:bg-dark-emerald-container dark:text-dark-on-emerald-container'
+                          : 'bg-light-amber-container text-light-on-amber-container dark:bg-dark-amber-container dark:text-dark-on-amber-container'
+                      }`}
+                    >
                       {p.status}
                     </span>
                   </div>
                 </div>
               ))
             ) : (
-              <p className="py-4 text-xs text-zinc-500">
+              <p className="py-6 text-xs text-light-on-surface-muted dark:text-dark-on-surface-muted">
                 No monthly payout statements generated yet.
               </p>
             )}

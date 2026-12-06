@@ -62,7 +62,6 @@ export function CareersApplyPage() {
     enabled: Boolean(user && user.role !== 'ADMIN'),
   });
 
-  // Step 1
   const [fullName, setFullName] = useState(user?.fullName || '');
   const [phone, setPhone] = useState(user?.phone || '+92 ');
   const [cnic, setCnic] = useState('');
@@ -70,7 +69,6 @@ export function CareersApplyPage() {
   const [languagesText, setLanguagesText] = useState('English, Urdu');
   const [avatar, setAvatar] = useState<UploadedAsset | null>(null);
 
-  // Step 2
   const [departmentId, setDepartmentId] = useState('');
   const [degrees, setDegrees] = useState([{ title: 'MBBS', institution: '', year: '' }]);
   const [licenseNumber, setLicenseNumber] = useState('');
@@ -80,14 +78,12 @@ export function CareersApplyPage() {
     { hospitalName: '', role: 'Medical Officer', duration: '' },
   ]);
 
-  // Step 3 (Private Cloudinary docs)
   const [degreeDocs, setDegreeDocs] = useState<DocRef[]>([]);
   const [licenseDoc, setLicenseDoc] = useState<UploadedAsset | null>(null);
   const [cnicFront, setCnicFront] = useState<UploadedAsset | null>(null);
   const [cnicBack, setCnicBack] = useState<UploadedAsset | null>(null);
   const [experienceDocs, setExperienceDocs] = useState<DocRef[]>([]);
 
-  // Step 4
   const [bio, setBio] = useState('');
   const [conditionsText, setConditionsText] = useState('');
   const [expectedFee, setExpectedFee] = useState(2000);
@@ -140,9 +136,7 @@ export function CareersApplyPage() {
       await queryClient.invalidateQueries({ queryKey: ['my-doctor-application'] });
       await refreshUser();
     },
-    onError: (err) => {
-      setError(getApiErrorMessage(err, 'Failed to submit application'));
-    },
+    onError: (err) => setError(getApiErrorMessage(err, 'Failed to submit application')),
   });
 
   const reuploadMutation = useMutation({
@@ -165,9 +159,7 @@ export function CareersApplyPage() {
       setError(null);
       await queryClient.invalidateQueries({ queryKey: ['my-doctor-application'] });
     },
-    onError: (err) => {
-      setError(getApiErrorMessage(err, 'Failed to re-upload documents'));
-    },
+    onError: (err) => setError(getApiErrorMessage(err, 'Failed to re-upload documents')),
   });
 
   const handleSubmit = (e: FormEvent) => {
@@ -176,70 +168,85 @@ export function CareersApplyPage() {
     submitMutation.mutate();
   };
 
+  const inputCls =
+    'w-full rounded-lg border border-light-outline bg-light-surface px-3 py-2.5 text-sm outline-none focus:border-light-primary dark:border-dark-outline dark:bg-dark-surface dark:focus:border-dark-primary';
+
   return (
-    <div className="min-h-screen bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
+    <div className="min-h-screen bg-light-surface text-light-on-surface dark:bg-dark-surface dark:text-dark-on-surface">
       <PublicHeader />
 
       <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
         <div className="mb-6 space-y-1">
-          <h1 className="text-2xl font-semibold">Join MediSlot as a Specialist Doctor</h1>
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">
+          <h1 className="font-headline text-[26px] lg:text-[34px]">
+            Join MediSlot as a Specialist Doctor
+          </h1>
+          <p className="text-[15px] text-light-on-surface-muted dark:text-dark-on-surface-muted">
             Submit your medical degrees, PMDC/medical license, and experience privately for hospital Admin verification.
           </p>
         </div>
 
         {!user ? (
-          <div className="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
-            <h2 className="font-semibold">Step 0: Create or Sign In to Your Account First</h2>
-            <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+          <div className="rounded-xl border border-light-outline bg-light-surface-card p-6 dark:border-dark-outline dark:bg-dark-surface-card">
+            <h2 className="font-title text-lg font-semibold">
+              Step 0: Create or Sign In to Your Account First
+            </h2>
+            <p className="mt-1 text-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">
               Sign in or register an account to upload your private credentials and track your hiring status. Once approved by Admin, your account upgrades to the Doctor Portal.
             </p>
             <div className="mt-4 flex gap-3">
               <Link
                 to="/register"
-                className="rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700 dark:bg-teal-500 dark:text-zinc-950"
+                className="rounded-lg bg-light-primary px-4 py-2 text-sm font-semibold text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary"
               >
                 Register Account
               </Link>
               <Link
                 to="/login"
-                className="rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium dark:border-zinc-700"
+                className="rounded-lg border border-light-outline px-4 py-2 text-sm font-semibold dark:border-dark-outline"
               >
                 Sign In
               </Link>
             </div>
           </div>
         ) : user.role === 'ADMIN' ? (
-          <div className="rounded-xl border border-zinc-200 bg-white p-6 text-sm dark:border-zinc-800 dark:bg-zinc-900">
+          <div className="rounded-xl border border-light-outline bg-light-surface-card p-6 text-sm dark:border-dark-outline dark:bg-dark-surface-card">
             You are signed in as Admin. Review applications in{' '}
-            <Link to="/admin/applications" className="font-medium text-teal-600 hover:underline">
+            <Link
+              to="/admin/applications"
+              className="font-semibold text-light-on-primary-container hover:underline dark:text-dark-primary"
+            >
               Admin Doctor Hiring
             </Link>
             .
           </div>
         ) : loadingApp ? (
-          <div className="py-12 text-center text-sm text-zinc-500">Checking application status...</div>
+          <div className="py-12 text-center text-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">
+            Checking application status...
+          </div>
         ) : myApp && myApp.status !== 'REJECTED' ? (
-          <div className="space-y-5 rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
+          <div className="space-y-5 rounded-xl border border-light-outline bg-light-surface-card p-6 dark:border-dark-outline dark:bg-dark-surface-card">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <FileCheck2 className="h-5 w-5 text-teal-600 dark:text-teal-400" />
-                <h2 className="text-lg font-semibold">Application Status</h2>
+                <FileCheck2 className="h-5 w-5 text-light-on-primary-container dark:text-dark-primary" />
+                <h2 className="font-title text-lg font-semibold">Application Status Tracker</h2>
               </div>
-              <span className="rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-700 dark:bg-teal-950/60 dark:text-teal-300">
+              <span className="rounded-full bg-light-primary-container px-3 py-1 text-xs font-semibold text-light-on-primary-container dark:bg-dark-primary-container dark:text-dark-on-primary-container">
                 {myApp.status.replace('_', ' ')}
               </span>
             </div>
 
-            <p className="text-sm text-zinc-600 dark:text-zinc-400">
-              Applicant: <strong>{myApp.fullName}</strong> • Department:{' '}
-              <strong>{myApp.department.name}</strong>
+            <p className="text-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">
+              Applicant: <strong className="text-light-on-surface dark:text-dark-on-surface">{myApp.fullName}</strong>{' '}
+              • Department:{' '}
+              <strong className="text-light-on-surface dark:text-dark-on-surface">
+                {myApp.department.name}
+              </strong>
             </p>
 
             {myApp.status === 'INTERVIEW_SCHEDULED' && myApp.interviewDate && (
-              <div className="rounded-lg border border-teal-200 bg-teal-50 p-4 text-sm dark:border-teal-900 dark:bg-teal-950/40">
+              <div className="rounded-lg bg-light-primary-container p-4 text-sm text-light-on-primary-container dark:bg-dark-primary-container dark:text-dark-on-primary-container">
                 <p className="font-semibold">In-Person Interview Scheduled</p>
-                <p className="mt-1">
+                <p className="mt-1 font-mono text-xs">
                   Date &amp; Time: {new Date(myApp.interviewDate).toLocaleString()}
                 </p>
                 {myApp.interviewNotes && <p className="mt-1 text-xs">{myApp.interviewNotes}</p>}
@@ -247,17 +254,15 @@ export function CareersApplyPage() {
             )}
 
             {myApp.status === 'APPROVED' && (
-              <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm dark:border-emerald-900 dark:bg-emerald-950/40">
-                <div className="flex items-center gap-2 font-semibold text-emerald-800 dark:text-emerald-300">
+              <div className="rounded-lg bg-light-emerald-container p-4 text-sm text-light-on-emerald-container dark:bg-dark-emerald-container dark:text-dark-on-emerald-container">
+                <div className="flex items-center gap-2 font-semibold">
                   <CheckCircle2 className="h-4 w-4" />
                   <span>Approved &amp; Hired!</span>
                 </div>
-                <p className="mt-1 text-xs">
-                  Your Doctor Portal and public profile are active.
-                </p>
+                <p className="mt-1 text-xs">Your Doctor Portal and public profile are active.</p>
                 <Link
                   to="/doctor"
-                  className="mt-3 inline-block rounded-lg bg-teal-600 px-4 py-2 text-xs font-medium text-white dark:bg-teal-500 dark:text-zinc-950"
+                  className="mt-3 inline-block rounded-lg bg-light-primary px-4 py-2 text-xs font-semibold text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary"
                 >
                   Open Doctor Portal
                 </Link>
@@ -265,17 +270,13 @@ export function CareersApplyPage() {
             )}
 
             {myApp.status === 'CHANGES_REQUESTED' && (
-              <div className="space-y-4 rounded-lg border border-amber-200 bg-amber-50 p-4 dark:border-amber-900 dark:bg-amber-950/40">
+              <div className="space-y-4 rounded-lg bg-light-amber-container p-4 text-light-on-amber-container dark:bg-dark-amber-container dark:text-dark-on-amber-container">
                 <div>
-                  <p className="text-sm font-semibold text-amber-800 dark:text-amber-300">
-                    Admin Requested Document Updates
-                  </p>
-                  <p className="mt-1 text-xs text-amber-700 dark:text-amber-200">
-                    {myApp.changesRequestedNote}
-                  </p>
+                  <p className="text-sm font-semibold">Admin Requested Document Updates</p>
+                  <p className="mt-1 text-xs">{myApp.changesRequestedNote}</p>
                 </div>
 
-                {error && <p className="text-xs text-rose-600">{error}</p>}
+                {error && <p className="text-xs font-semibold">{error}</p>}
 
                 <div className="grid gap-3 sm:grid-cols-2">
                   <CloudinaryUploader
@@ -313,7 +314,7 @@ export function CareersApplyPage() {
                   type="button"
                   disabled={reuploadMutation.isPending}
                   onClick={() => reuploadMutation.mutate()}
-                  className="rounded-lg bg-teal-600 px-4 py-2 text-xs font-medium text-white dark:bg-teal-500 dark:text-zinc-950"
+                  className="rounded-lg bg-light-primary px-4 py-2 text-xs font-semibold text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary"
                 >
                   {reuploadMutation.isPending ? 'Submitting...' : 'Submit Updated Documents'}
                 </button>
@@ -323,15 +324,15 @@ export function CareersApplyPage() {
         ) : (
           <form
             onSubmit={handleSubmit}
-            className="space-y-6 rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900"
+            className="space-y-6 rounded-xl border border-light-outline bg-light-surface-card p-6 dark:border-dark-outline dark:bg-dark-surface-card"
           >
             {myApp?.status === 'REJECTED' && (
-              <div className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
+              <div className="rounded-lg bg-light-rose-container p-3 text-xs text-light-on-rose-container dark:bg-dark-rose-container dark:text-dark-on-rose-container">
                 Previous application note: {myApp.adminNotes || 'Not approved.'} You can submit an updated application below.
               </div>
             )}
 
-            <div className="grid grid-cols-4 gap-2 text-center text-xs font-medium">
+            <div className="grid grid-cols-4 gap-2 text-center text-xs font-semibold">
               {[
                 { num: 1, label: '1. Identity' },
                 { num: 2, label: '2. Credentials' },
@@ -342,10 +343,10 @@ export function CareersApplyPage() {
                   key={s.num}
                   type="button"
                   onClick={() => setStep(s.num)}
-                  className={`rounded-lg border px-2 py-2 transition ${
+                  className={`rounded-lg border px-2 py-2.5 transition-colors duration-120 ${
                     step === s.num
-                      ? 'border-teal-600 bg-teal-600 text-white dark:border-teal-500 dark:bg-teal-500 dark:text-zinc-950'
-                      : 'border-zinc-200 bg-zinc-50 text-zinc-600 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400'
+                      ? 'border-light-primary bg-light-primary-container text-light-on-primary-container dark:border-dark-primary dark:bg-dark-primary-container dark:text-dark-on-primary-container'
+                      : 'border-light-outline bg-light-surface text-light-on-surface-muted dark:border-dark-outline dark:bg-dark-surface dark:text-dark-on-surface-muted'
                   }`}
                 >
                   {s.label}
@@ -354,7 +355,7 @@ export function CareersApplyPage() {
             </div>
 
             {error && (
-              <div className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
+              <div className="rounded-lg bg-light-rose-container px-3.5 py-2.5 text-xs font-medium text-light-on-rose-container dark:bg-dark-rose-container dark:text-dark-on-rose-container">
                 {error}
               </div>
             )}
@@ -362,49 +363,45 @@ export function CareersApplyPage() {
             {step === 1 && (
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1.5 block text-sm font-medium">Full Name (with Dr.)</label>
+                  <label className="mb-1.5 block text-xs font-semibold">Full Name (with Dr.)</label>
                   <input
                     type="text"
                     required
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Dr. Hamza Siddiqui"
-                    className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
+                    className={inputCls}
                   />
                 </div>
                 <PhoneInput label="Phone" value={phone} onChange={setPhone} required />
                 <div>
-                  <label className="mb-1.5 block text-sm font-medium">CNIC / National ID</label>
+                  <label className="mb-1.5 block text-xs font-semibold">CNIC / National ID</label>
                   <input
                     type="text"
                     required
                     value={cnic}
                     onChange={(e) => setCnic(e.target.value)}
                     placeholder="35202-1234567-1"
-                    className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
+                    className={`${inputCls} font-mono`}
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-sm font-medium">Gender</label>
-                  <select
-                    value={gender}
-                    onChange={(e) => setGender(e.target.value)}
-                    className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
-                  >
+                  <label className="mb-1.5 block text-xs font-semibold">Gender</label>
+                  <select value={gender} onChange={(e) => setGender(e.target.value)} className={inputCls}>
                     <option value="Male">Male</option>
                     <option value="Female">Female</option>
                     <option value="Other">Other</option>
                   </select>
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="mb-1.5 block text-sm font-medium">
+                  <label className="mb-1.5 block text-xs font-semibold">
                     Languages Spoken (comma separated)
                   </label>
                   <input
                     type="text"
                     value={languagesText}
                     onChange={(e) => setLanguagesText(e.target.value)}
-                    className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
+                    className={inputCls}
                   />
                 </div>
                 <div className="sm:col-span-2">
@@ -412,7 +409,9 @@ export function CareersApplyPage() {
                     purpose="DOCTOR_AVATAR"
                     accept="image/*"
                     label={
-                      avatar ? `Profile Photo Uploaded (${avatar.originalFilename})` : 'Upload Profile Photo (Optional)'
+                      avatar
+                        ? `Profile Photo Uploaded (${avatar.originalFilename})`
+                        : 'Upload Profile Photo (Optional)'
                     }
                     onUploaded={setAvatar}
                   />
@@ -424,12 +423,12 @@ export function CareersApplyPage() {
               <div className="space-y-4">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1.5 block text-sm font-medium">Department</label>
+                    <label className="mb-1.5 block text-xs font-semibold">Department</label>
                     <select
                       required
                       value={departmentId}
                       onChange={(e) => setDepartmentId(e.target.value)}
-                      className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
+                      className={inputCls}
                     >
                       <option value="">Select department</option>
                       {departments?.map((d) => (
@@ -440,18 +439,18 @@ export function CareersApplyPage() {
                     </select>
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-sm font-medium">Years of Experience</label>
+                    <label className="mb-1.5 block text-xs font-semibold">Years of Experience</label>
                     <input
                       type="number"
                       min={0}
                       max={70}
                       value={yearsExperience}
                       onChange={(e) => setYearsExperience(Number(e.target.value))}
-                      className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
+                      className={`${inputCls} font-mono`}
                     />
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-sm font-medium">
+                    <label className="mb-1.5 block text-xs font-semibold">
                       PMDC / Medical License Number
                     </label>
                     <input
@@ -460,30 +459,30 @@ export function CareersApplyPage() {
                       value={licenseNumber}
                       onChange={(e) => setLicenseNumber(e.target.value)}
                       placeholder="PMDC-44521-P"
-                      className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
+                      className={`${inputCls} font-mono`}
                     />
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-sm font-medium">License Expiry Date</label>
+                    <label className="mb-1.5 block text-xs font-semibold">License Expiry Date</label>
                     <input
                       type="date"
                       required
                       value={licenseExpiry}
                       onChange={(e) => setLicenseExpiry(e.target.value)}
-                      className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
+                      className={inputCls}
                     />
                   </div>
                 </div>
 
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <label className="text-sm font-medium">Degrees &amp; Qualifications</label>
+                    <label className="text-xs font-semibold">Degrees &amp; Qualifications</label>
                     <button
                       type="button"
                       onClick={() =>
                         setDegrees((prev) => [...prev, { title: '', institution: '', year: '' }])
                       }
-                      className="inline-flex items-center gap-1 text-xs font-medium text-teal-600"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-light-on-primary-container dark:text-dark-primary"
                     >
                       <Plus className="h-3.5 w-3.5" /> Add Degree
                     </button>
@@ -498,7 +497,7 @@ export function CareersApplyPage() {
                             prev.map((item, i) => (i === idx ? { ...item, title: e.target.value } : item))
                           )
                         }
-                        className="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
+                        className={inputCls}
                       />
                       <input
                         placeholder="Institution / University"
@@ -510,7 +509,7 @@ export function CareersApplyPage() {
                             )
                           )
                         }
-                        className="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
+                        className={inputCls}
                       />
                       <input
                         placeholder="Passing Year"
@@ -520,7 +519,7 @@ export function CareersApplyPage() {
                             prev.map((item, i) => (i === idx ? { ...item, year: e.target.value } : item))
                           )
                         }
-                        className="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
+                        className={`${inputCls} font-mono`}
                       />
                     </div>
                   ))}
@@ -528,7 +527,7 @@ export function CareersApplyPage() {
 
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <label className="text-sm font-medium">Previous Hospitals (Optional)</label>
+                    <label className="text-xs font-semibold">Previous Hospitals (Optional)</label>
                     <button
                       type="button"
                       onClick={() =>
@@ -537,7 +536,7 @@ export function CareersApplyPage() {
                           { hospitalName: '', role: '', duration: '' },
                         ])
                       }
-                      className="inline-flex items-center gap-1 text-xs font-medium text-teal-600"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-light-on-primary-container dark:text-dark-primary"
                     >
                       <Plus className="h-3.5 w-3.5" /> Add Hospital
                     </button>
@@ -554,7 +553,7 @@ export function CareersApplyPage() {
                             )
                           )
                         }
-                        className="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
+                        className={inputCls}
                       />
                       <input
                         placeholder="Role / Title"
@@ -564,7 +563,7 @@ export function CareersApplyPage() {
                             prev.map((item, i) => (i === idx ? { ...item, role: e.target.value } : item))
                           )
                         }
-                        className="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
+                        className={inputCls}
                       />
                       <input
                         placeholder="Duration (e.g. 2021-2025)"
@@ -576,7 +575,7 @@ export function CareersApplyPage() {
                             )
                           )
                         }
-                        className="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
+                        className={inputCls}
                       />
                     </div>
                   ))}
@@ -586,8 +585,8 @@ export function CareersApplyPage() {
 
             {step === 3 && (
               <div className="space-y-4">
-                <p className="text-xs text-zinc-600 dark:text-zinc-400">
-                  All certificates and ID files are stored privately and viewable only by Hospital Admins during verification.
+                <p className="rounded-lg bg-light-primary-container p-3 text-xs text-light-on-primary-container dark:bg-dark-primary-container dark:text-dark-on-primary-container">
+                  All certificates and ID files are uploaded privately via Cloudinary and viewable only by Hospital Admins during verification.
                 </p>
 
                 <div>
@@ -606,7 +605,7 @@ export function CareersApplyPage() {
                     }
                   />
                   {degreeDocs.length > 0 && (
-                    <ul className="mt-2 space-y-1 text-xs text-teal-600">
+                    <ul className="mt-2 space-y-1 text-xs font-medium text-light-on-emerald-container dark:text-dark-on-emerald-container">
                       {degreeDocs.map((d, i) => (
                         <li key={i}>✓ {d.label}</li>
                       ))}
@@ -627,12 +626,16 @@ export function CareersApplyPage() {
                 <div className="grid gap-3 sm:grid-cols-2">
                   <CloudinaryUploader
                     purpose="DOCTOR_DOCUMENT"
-                    label={cnicFront ? `✓ CNIC Front (${cnicFront.originalFilename})` : 'Upload CNIC Front'}
+                    label={
+                      cnicFront ? `✓ CNIC Front (${cnicFront.originalFilename})` : 'Upload CNIC Front'
+                    }
                     onUploaded={setCnicFront}
                   />
                   <CloudinaryUploader
                     purpose="DOCTOR_DOCUMENT"
-                    label={cnicBack ? `✓ CNIC Back (${cnicBack.originalFilename})` : 'Upload CNIC Back'}
+                    label={
+                      cnicBack ? `✓ CNIC Back (${cnicBack.originalFilename})` : 'Upload CNIC Back'
+                    }
                     onUploaded={setCnicBack}
                   />
                 </div>
@@ -657,20 +660,20 @@ export function CareersApplyPage() {
             {step === 4 && (
               <div className="space-y-4">
                 <div>
-                  <label className="mb-1.5 block text-sm font-medium">Professional Bio</label>
+                  <label className="mb-1.5 block text-xs font-semibold">Professional Bio</label>
                   <textarea
                     rows={3}
                     required
                     value={bio}
                     onChange={(e) => setBio(e.target.value)}
                     placeholder="Describe your clinical experience and patient care focus..."
-                    className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
+                    className={inputCls}
                   />
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1.5 block text-sm font-medium">
+                    <label className="mb-1.5 block text-xs font-semibold">
                       Conditions Treated (comma separated)
                     </label>
                     <input
@@ -679,11 +682,11 @@ export function CareersApplyPage() {
                       value={conditionsText}
                       onChange={(e) => setConditionsText(e.target.value)}
                       placeholder="Hypertension, Chest Pain, Arrhythmia"
-                      className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
+                      className={inputCls}
                     />
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-sm font-medium">
+                    <label className="mb-1.5 block text-xs font-semibold">
                       Expected Consultation Fee
                     </label>
                     <input
@@ -692,14 +695,14 @@ export function CareersApplyPage() {
                       required
                       value={expectedFee}
                       onChange={(e) => setExpectedFee(Number(e.target.value))}
-                      className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
+                      className={`${inputCls} font-mono`}
                     />
                   </div>
                 </div>
 
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <label className="text-sm font-medium">Preferred OPD Shifts</label>
+                    <label className="text-xs font-semibold">Preferred OPD Shifts</label>
                     <button
                       type="button"
                       onClick={() =>
@@ -708,7 +711,7 @@ export function CareersApplyPage() {
                           { dayOfWeek: 1, label: 'Evening', startTime: '17:00', endTime: '20:00' },
                         ])
                       }
-                      className="inline-flex items-center gap-1 text-xs font-medium text-teal-600"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-light-on-primary-container dark:text-dark-primary"
                     >
                       <Plus className="h-3.5 w-3.5" /> Add Shift
                     </button>
@@ -724,7 +727,7 @@ export function CareersApplyPage() {
                             )
                           )
                         }
-                        className="rounded-lg border border-zinc-300 bg-white px-2 py-2 text-xs dark:border-zinc-700 dark:bg-zinc-950"
+                        className="rounded-lg border border-light-outline bg-light-surface px-2 py-2 text-xs dark:border-dark-outline dark:bg-dark-surface"
                       >
                         {WEEKDAY_NAMES.map((day, dIdx) => (
                           <option key={day} value={dIdx}>
@@ -739,7 +742,7 @@ export function CareersApplyPage() {
                             prev.map((item, i) => (i === idx ? { ...item, label: e.target.value } : item))
                           )
                         }
-                        className="rounded-lg border border-zinc-300 bg-white px-2 py-2 text-xs dark:border-zinc-700 dark:bg-zinc-950"
+                        className="rounded-lg border border-light-outline bg-light-surface px-2 py-2 text-xs dark:border-dark-outline dark:bg-dark-surface"
                       />
                       <input
                         type="time"
@@ -751,7 +754,7 @@ export function CareersApplyPage() {
                             )
                           )
                         }
-                        className="rounded-lg border border-zinc-300 bg-white px-2 py-2 text-xs dark:border-zinc-700 dark:bg-zinc-950"
+                        className="rounded-lg border border-light-outline bg-light-surface px-2 py-2 font-mono text-xs dark:border-dark-outline dark:bg-dark-surface"
                       />
                       <input
                         type="time"
@@ -763,7 +766,7 @@ export function CareersApplyPage() {
                             )
                           )
                         }
-                        className="rounded-lg border border-zinc-300 bg-white px-2 py-2 text-xs dark:border-zinc-700 dark:bg-zinc-950"
+                        className="rounded-lg border border-light-outline bg-light-surface px-2 py-2 font-mono text-xs dark:border-dark-outline dark:bg-dark-surface"
                       />
                       {preferredSchedule.length > 1 && (
                         <button
@@ -771,7 +774,7 @@ export function CareersApplyPage() {
                           onClick={() =>
                             setPreferredSchedule((prev) => prev.filter((_, i) => i !== idx))
                           }
-                          className="p-2 text-zinc-400 hover:text-rose-500"
+                          className="p-2 text-light-on-surface-muted hover:text-rose dark:text-dark-on-surface-muted"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
@@ -782,12 +785,12 @@ export function CareersApplyPage() {
               </div>
             )}
 
-            <div className="flex items-center justify-between border-t border-zinc-200 pt-4 dark:border-zinc-800">
+            <div className="flex items-center justify-between border-t border-light-outline pt-4 dark:border-dark-outline">
               <button
                 type="button"
                 disabled={step === 1}
                 onClick={() => setStep((s) => Math.max(1, s - 1))}
-                className="rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium disabled:opacity-40 dark:border-zinc-700"
+                className="rounded-lg border border-light-outline px-4 py-2 text-sm font-semibold disabled:opacity-40 dark:border-dark-outline"
               >
                 Back
               </button>
@@ -796,7 +799,7 @@ export function CareersApplyPage() {
                 <button
                   type="button"
                   onClick={() => setStep((s) => Math.min(4, s + 1))}
-                  className="rounded-lg bg-teal-600 px-5 py-2 text-sm font-medium text-white hover:bg-teal-700 dark:bg-teal-500 dark:text-zinc-950"
+                  className="rounded-lg bg-light-primary px-5 py-2 text-sm font-semibold text-light-on-primary transition-opacity hover:opacity-90 dark:bg-dark-primary dark:text-dark-on-primary"
                 >
                   Next Step
                 </button>
@@ -804,7 +807,7 @@ export function CareersApplyPage() {
                 <button
                   type="submit"
                   disabled={submitMutation.isPending}
-                  className="inline-flex items-center gap-2 rounded-lg bg-teal-600 px-5 py-2 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-60 dark:bg-teal-500 dark:text-zinc-950"
+                  className="inline-flex items-center gap-2 rounded-lg bg-light-primary px-5 py-2 text-sm font-semibold text-light-on-primary transition-opacity hover:opacity-90 disabled:opacity-60 dark:bg-dark-primary dark:text-dark-on-primary"
                 >
                   {submitMutation.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
                   <span>Submit Application</span>

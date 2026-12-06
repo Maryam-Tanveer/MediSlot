@@ -150,12 +150,8 @@ export function PatientProfilePage() {
   });
 
   const deleteFamilyMutation = useMutation({
-    mutationFn: async (id: string) => {
-      await api.delete(`/patient/family/${id}`);
-    },
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ['patient-family'] });
-    },
+    mutationFn: async (id: string) => api.delete(`/patient/family/${id}`),
+    onSuccess: async () => queryClient.invalidateQueries({ queryKey: ['patient-family'] }),
   });
 
   const saveDocumentMutation = useMutation({
@@ -173,18 +169,12 @@ export function PatientProfilePage() {
       setDocError(null);
       await queryClient.invalidateQueries({ queryKey: ['patient-documents'] });
     },
-    onError: (err) => {
-      setDocError(getApiErrorMessage(err, 'Could not save document'));
-    },
+    onError: (err) => setDocError(getApiErrorMessage(err, 'Could not save document')),
   });
 
   const deleteDocumentMutation = useMutation({
-    mutationFn: async (id: string) => {
-      await api.delete(`/patient/documents/${id}`);
-    },
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ['patient-documents'] });
-    },
+    mutationFn: async (id: string) => api.delete(`/patient/documents/${id}`),
+    onSuccess: async () => queryClient.invalidateQueries({ queryKey: ['patient-documents'] }),
   });
 
   const openSignedDocument = async (doc: MedicalDocumentData) => {
@@ -209,67 +199,62 @@ export function PatientProfilePage() {
     addFamilyMutation.mutate();
   };
 
+  const inputCls =
+    'w-full rounded-lg border border-light-outline bg-light-surface px-3 py-2.5 text-sm outline-none focus:border-light-primary dark:border-dark-outline dark:bg-dark-surface dark:focus:border-dark-primary';
+
   return (
     <AppShell title="Medical Profile" navItems={patientNavItems}>
       <div className="space-y-6">
-        <section className="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
-          <h1 className="text-lg font-semibold">Personal &amp; Medical Details</h1>
-          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+        <section className="rounded-xl border border-light-outline bg-light-surface-card p-6 dark:border-dark-outline dark:bg-dark-surface-card">
+          <h1 className="font-headline text-2xl">Personal &amp; Medical Details</h1>
+          <p className="mt-1 text-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">
             Allergies and chronic conditions alert your doctor during hospital consultations.
           </p>
 
           {loadingProfile ? (
-            <div className="py-8 text-sm text-zinc-500">Loading profile...</div>
+            <div className="py-8 text-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">
+              Loading profile...
+            </div>
           ) : (
             <form onSubmit={handleProfileSubmit} className="mt-5 grid gap-4 sm:grid-cols-2">
               {profileNotice && (
-                <div className="sm:col-span-2 rounded-lg border border-teal-200 bg-teal-50 px-3.5 py-2 text-sm text-teal-800 dark:border-teal-900 dark:bg-teal-950/50 dark:text-teal-300">
+                <div className="sm:col-span-2 rounded-lg bg-light-emerald-container px-3.5 py-2.5 text-sm font-medium text-light-on-emerald-container dark:bg-dark-emerald-container dark:text-dark-on-emerald-container">
                   {profileNotice}
                 </div>
               )}
               {profileError && (
-                <div className="sm:col-span-2 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2 text-sm text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300">
+                <div className="sm:col-span-2 rounded-lg bg-light-rose-container px-3.5 py-2.5 text-sm font-medium text-light-on-rose-container dark:bg-dark-rose-container dark:text-dark-on-rose-container">
                   {profileError}
                 </div>
               )}
 
               <div>
-                <label className="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                  Full name
-                </label>
+                <label className="mb-1.5 block text-xs font-semibold">Full name</label>
                 <input
                   type="text"
                   required
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
+                  className={inputCls}
                 />
               </div>
 
               <PhoneInput label="Phone number" value={phone} onChange={setPhone} required />
 
               <div>
-                <label className="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                  Date of birth
-                </label>
+                <label className="mb-1.5 block text-xs font-semibold">Date of birth</label>
                 <input
                   type="date"
                   value={dateOfBirth}
                   onChange={(e) => setDateOfBirth(e.target.value)}
-                  className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
+                  className={inputCls}
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                    Gender
-                  </label>
-                  <select
-                    value={gender}
-                    onChange={(e) => setGender(e.target.value)}
-                    className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
-                  >
+                  <label className="mb-1.5 block text-xs font-semibold">Gender</label>
+                  <select value={gender} onChange={(e) => setGender(e.target.value)} className={inputCls}>
                     <option value="">Select</option>
                     <option value="Male">Male</option>
                     <option value="Female">Female</option>
@@ -278,13 +263,11 @@ export function PatientProfilePage() {
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                    Blood group
-                  </label>
+                  <label className="mb-1.5 block text-xs font-semibold">Blood group</label>
                   <select
                     value={bloodGroup}
                     onChange={(e) => setBloodGroup(e.target.value)}
-                    className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
+                    className={inputCls}
                   >
                     <option value="">Select</option>
                     {['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map((bg) => (
@@ -297,7 +280,7 @@ export function PatientProfilePage() {
               </div>
 
               <div>
-                <label className="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+                <label className="mb-1.5 block text-xs font-semibold">
                   Allergies (comma separated)
                 </label>
                 <input
@@ -305,12 +288,12 @@ export function PatientProfilePage() {
                   value={allergiesText}
                   onChange={(e) => setAllergiesText(e.target.value)}
                   placeholder="Penicillin, Peanuts"
-                  className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
+                  className={inputCls}
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+                <label className="mb-1.5 block text-xs font-semibold">
                   Chronic conditions (comma separated)
                 </label>
                 <input
@@ -318,20 +301,18 @@ export function PatientProfilePage() {
                   value={chronicText}
                   onChange={(e) => setChronicText(e.target.value)}
                   placeholder="Diabetes, Hypertension"
-                  className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
+                  className={inputCls}
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                  Emergency contact name
-                </label>
+                <label className="mb-1.5 block text-xs font-semibold">Emergency contact name</label>
                 <input
                   type="text"
                   value={emergencyName}
                   onChange={(e) => setEmergencyName(e.target.value)}
                   placeholder="Contact person"
-                  className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
+                  className={inputCls}
                 />
               </div>
 
@@ -342,11 +323,11 @@ export function PatientProfilePage() {
                 onChange={setEmergencyPhone}
               />
 
-              <div className="sm:col-span-2 flex justify-end pt-2">
+              <div className="flex justify-end pt-2 sm:col-span-2">
                 <button
                   type="submit"
                   disabled={updateProfileMutation.isPending}
-                  className="inline-flex items-center gap-2 rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-teal-700 disabled:opacity-60 dark:bg-teal-500 dark:text-zinc-950"
+                  className="inline-flex items-center gap-2 rounded-lg bg-light-primary px-4 py-2.5 text-sm font-semibold text-light-on-primary transition-opacity hover:opacity-90 disabled:opacity-60 dark:bg-dark-primary dark:text-dark-on-primary"
                 >
                   {updateProfileMutation.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
                   <span>Save Medical Profile</span>
@@ -356,10 +337,10 @@ export function PatientProfilePage() {
           )}
         </section>
 
-        <section className="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
+        <section className="rounded-xl border border-light-outline bg-light-surface-card p-6 dark:border-dark-outline dark:bg-dark-surface-card">
           <div className="flex items-center gap-2">
-            <Users className="h-5 w-5 text-teal-600 dark:text-teal-400" />
-            <h2 className="text-lg font-semibold">Family Members / Dependents</h2>
+            <Users className="h-5 w-5 text-light-on-primary-container dark:text-dark-primary" />
+            <h2 className="font-title text-lg font-semibold">Family Members / Dependents</h2>
           </div>
 
           <form onSubmit={handleAddFamily} className="mt-4 grid gap-3 sm:grid-cols-4">
@@ -368,19 +349,19 @@ export function PatientProfilePage() {
               placeholder="Full name"
               value={memberName}
               onChange={(e) => setMemberName(e.target.value)}
-              className="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
+              className={inputCls}
             />
             <input
               type="text"
               placeholder="Relation (e.g. Mother, Son)"
               value={memberRelation}
               onChange={(e) => setMemberRelation(e.target.value)}
-              className="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
+              className={inputCls}
             />
             <select
               value={memberBloodGroup}
               onChange={(e) => setMemberBloodGroup(e.target.value)}
-              className="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
+              className={inputCls}
             >
               <option value="">Blood group (optional)</option>
               {['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map((bg) => (
@@ -392,20 +373,20 @@ export function PatientProfilePage() {
             <button
               type="submit"
               disabled={addFamilyMutation.isPending}
-              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-zinc-300 bg-zinc-50 px-3 py-2 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-950 dark:hover:bg-zinc-800"
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-light-outline bg-light-surface px-3 py-2 text-xs font-semibold hover:bg-light-surface-muted dark:border-dark-outline dark:bg-dark-surface dark:hover:bg-dark-surface-muted"
             >
               <Plus className="h-4 w-4" />
               <span>Add Member</span>
             </button>
           </form>
 
-          <div className="mt-4 divide-y divide-zinc-200 dark:divide-zinc-800">
+          <div className="mt-4 divide-y divide-light-outline dark:divide-dark-outline">
             {familyData?.length ? (
               familyData.map((member) => (
                 <div key={member.id} className="flex items-center justify-between py-2.5 text-sm">
                   <div>
                     <span className="font-medium">{member.fullName}</span>
-                    <span className="ml-2 text-zinc-500 dark:text-zinc-400">
+                    <span className="ml-2 text-xs text-light-on-surface-muted dark:text-dark-on-surface-muted">
                       ({member.relation}
                       {member.bloodGroup ? ` • ${member.bloodGroup}` : ''})
                     </span>
@@ -413,7 +394,7 @@ export function PatientProfilePage() {
                   <button
                     type="button"
                     onClick={() => deleteFamilyMutation.mutate(member.id)}
-                    className="rounded p-1.5 text-zinc-500 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/50 dark:hover:text-rose-400"
+                    className="rounded-lg p-1.5 text-light-on-surface-muted hover:bg-light-rose-container hover:text-light-on-rose-container dark:text-dark-on-surface-muted dark:hover:bg-dark-rose-container dark:hover:text-dark-on-rose-container"
                     title="Remove member"
                   >
                     <Trash2 className="h-4 w-4" />
@@ -421,24 +402,26 @@ export function PatientProfilePage() {
                 </div>
               ))
             ) : (
-              <p className="py-3 text-sm text-zinc-500 dark:text-zinc-400">
+              <p className="py-3 text-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">
                 No family members added yet.
               </p>
             )}
           </div>
         </section>
 
-        <section className="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
+        <section className="rounded-xl border border-light-outline bg-light-surface-card p-6 dark:border-dark-outline dark:bg-dark-surface-card">
           <div className="flex items-center gap-2">
-            <FileText className="h-5 w-5 text-teal-600 dark:text-teal-400" />
-            <h2 className="text-lg font-semibold">Private Medical Documents &amp; Old Reports</h2>
+            <FileText className="h-5 w-5 text-light-on-primary-container dark:text-dark-primary" />
+            <h2 className="font-title text-lg font-semibold">
+              Private Medical Documents &amp; Old Reports
+            </h2>
           </div>
-          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+          <p className="mt-1 text-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">
             Uploaded privately to Cloudinary; only you and doctors you visit can access them.
           </p>
 
           {docError && (
-            <div className="mt-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300">
+            <div className="mt-3 rounded-lg bg-light-rose-container px-3 py-2 text-xs font-medium text-light-on-rose-container dark:bg-dark-rose-container dark:text-dark-on-rose-container">
               {docError}
             </div>
           )}
@@ -449,14 +432,14 @@ export function PatientProfilePage() {
               placeholder="Document title (e.g. CBC Blood Report)"
               value={docTitle}
               onChange={(e) => setDocTitle(e.target.value)}
-              className="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
+              className={inputCls}
             />
             <select
               value={docCategory}
               onChange={(e) =>
                 setDocCategory(e.target.value as 'LAB_REPORT' | 'XRAY' | 'OLD_RX' | 'OTHER')
               }
-              className="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
+              className={inputCls}
             >
               <option value="LAB_REPORT">Lab Report</option>
               <option value="XRAY">X-Ray / Scan</option>
@@ -466,7 +449,7 @@ export function PatientProfilePage() {
             <select
               value={docFamilyId}
               onChange={(e) => setDocFamilyId(e.target.value)}
-              className="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
+              className={inputCls}
             >
               <option value="">For: Myself</option>
               {familyData?.map((m) => (
@@ -485,13 +468,13 @@ export function PatientProfilePage() {
             />
           </div>
 
-          <div className="mt-4 divide-y divide-zinc-200 dark:divide-zinc-800">
+          <div className="mt-4 divide-y divide-light-outline dark:divide-dark-outline">
             {docsData?.length ? (
               docsData.map((doc) => (
                 <div key={doc.id} className="flex items-center justify-between py-2.5 text-sm">
                   <div>
                     <span className="font-medium">{doc.title}</span>
-                    <span className="ml-2 text-xs text-zinc-500 dark:text-zinc-400">
+                    <span className="ml-2 text-xs text-light-on-surface-muted dark:text-dark-on-surface-muted">
                       {doc.category}
                       {doc.familyMember ? ` • ${doc.familyMember.fullName}` : ''}
                     </span>
@@ -500,7 +483,7 @@ export function PatientProfilePage() {
                     <button
                       type="button"
                       onClick={() => void openSignedDocument(doc)}
-                      className="inline-flex items-center gap-1 rounded-md border border-zinc-200 px-2.5 py-1 text-xs font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+                      className="inline-flex items-center gap-1 rounded-lg border border-light-outline px-2.5 py-1 text-xs font-semibold hover:bg-light-surface-muted dark:border-dark-outline dark:hover:bg-dark-surface-muted"
                     >
                       <span>View</span>
                       <ExternalLink className="h-3 w-3" />
@@ -508,7 +491,7 @@ export function PatientProfilePage() {
                     <button
                       type="button"
                       onClick={() => deleteDocumentMutation.mutate(doc.id)}
-                      className="rounded p-1.5 text-zinc-500 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/50 dark:hover:text-rose-400"
+                      className="rounded-lg p-1.5 text-light-on-surface-muted hover:bg-light-rose-container hover:text-light-on-rose-container dark:text-dark-on-surface-muted dark:hover:bg-dark-rose-container dark:hover:text-dark-on-rose-container"
                       title="Delete document"
                     >
                       <Trash2 className="h-4 w-4" />
@@ -517,7 +500,7 @@ export function PatientProfilePage() {
                 </div>
               ))
             ) : (
-              <p className="py-3 text-sm text-zinc-500 dark:text-zinc-400">
+              <p className="py-3 text-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">
                 No medical documents uploaded yet.
               </p>
             )}

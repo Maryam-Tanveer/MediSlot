@@ -45,12 +45,16 @@ export function SlotPicker({
   });
 
   if (isLoading) {
-    return <p className="py-4 text-xs text-zinc-500">Checking doctor availability...</p>;
+    return (
+      <p className="py-4 text-xs text-light-on-surface-muted dark:text-dark-on-surface-muted">
+        Checking doctor availability...
+      </p>
+    );
   }
 
   if (!data || data.onLeave) {
     return (
-      <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300">
+      <div className="rounded-lg bg-light-amber-container p-3.5 text-xs font-medium text-light-on-amber-container dark:bg-dark-amber-container dark:text-dark-on-amber-container">
         Doctor is unavailable / on leave on this date. Please choose another date.
       </div>
     );
@@ -58,7 +62,7 @@ export function SlotPicker({
 
   if (data.slots.length === 0) {
     return (
-      <p className="rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-xs text-zinc-500 dark:border-zinc-800 dark:bg-zinc-950">
+      <p className="rounded-lg border border-light-outline bg-light-surface p-3.5 text-xs text-light-on-surface-muted dark:border-dark-outline dark:bg-dark-surface dark:text-dark-on-surface-muted">
         No OPD shifts scheduled on this day.
       </p>
     );
@@ -68,16 +72,16 @@ export function SlotPicker({
   const shiftGroups = Array.from(new Set(data.slots.map((s) => s.shiftLabel)));
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3.5">
       {shiftGroups.map((shiftLabel) => {
         const groupSlots = data.slots.filter((s) => s.shiftLabel === shiftLabel);
         return (
-          <div key={shiftLabel} className="space-y-1.5">
-            <div className="flex items-center gap-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400">
+          <div key={shiftLabel} className="space-y-2">
+            <div className="flex items-center gap-1.5 text-xs font-medium text-light-on-surface-muted dark:text-dark-on-surface-muted">
               <Clock className="h-3.5 w-3.5" />
               <span>{shiftLabel} OPD</span>
             </div>
-            <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+            <div className="grid grid-cols-3 gap-2">
               {groupSlots.map((slot) => {
                 const isSelected = selectedTime === slot.time;
                 return (
@@ -86,12 +90,12 @@ export function SlotPicker({
                     type="button"
                     disabled={!slot.available}
                     onClick={() => onSelectTime(slot.time)}
-                    className={`rounded-lg border px-2.5 py-2 text-xs font-medium transition ${
+                    className={`rounded-lg border py-2 font-mono text-[13px] font-medium tabular-nums transition-colors duration-120 ${
                       !slot.available
-                        ? 'cursor-not-allowed border-zinc-200 bg-zinc-100 text-zinc-400 line-through dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-600'
+                        ? 'cursor-not-allowed border-light-outline bg-light-surface-muted text-light-on-surface-muted line-through opacity-50 dark:border-dark-outline dark:bg-dark-surface-muted dark:text-dark-on-surface-muted'
                         : isSelected
-                          ? 'border-teal-600 bg-teal-600 text-white dark:border-teal-500 dark:bg-teal-500 dark:text-zinc-950'
-                          : 'border-zinc-300 bg-white text-zinc-800 hover:border-teal-500 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200'
+                          ? 'border-light-primary bg-light-primary-container text-light-on-primary-container dark:border-dark-primary dark:bg-dark-primary-container dark:text-dark-on-primary-container'
+                          : 'border-light-outline bg-light-surface-card text-light-on-surface hover:border-light-primary dark:border-dark-outline dark:bg-dark-surface-card dark:text-dark-on-surface dark:hover:border-dark-primary'
                     }`}
                   >
                     {slot.label}
@@ -104,13 +108,16 @@ export function SlotPicker({
       })}
 
       {availableCount === 0 && onJoinWaitlist && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-xs dark:border-zinc-800 dark:bg-zinc-950">
-          <span>All start times are booked for this date.</span>
+        <div className="space-y-2 rounded-lg bg-light-amber-container p-4 text-xs text-light-on-amber-container dark:bg-dark-amber-container dark:text-dark-on-amber-container">
+          <p className="font-semibold">All start times are full for this date</p>
+          <p className="opacity-90">
+            Join the priority waitlist to get notified immediately if a slot opens.
+          </p>
           <button
             type="button"
             disabled={joiningWaitlist}
             onClick={onJoinWaitlist}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 px-3 py-1.5 font-medium text-white dark:bg-teal-500 dark:text-zinc-950"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-light-outline bg-light-surface-card px-3.5 py-2 font-semibold text-light-on-surface dark:border-dark-outline dark:bg-dark-surface-card dark:text-dark-on-surface"
           >
             <Bell className="h-3.5 w-3.5" />
             <span>{joiningWaitlist ? 'Joining...' : 'Notify Me if Slot Opens'}</span>

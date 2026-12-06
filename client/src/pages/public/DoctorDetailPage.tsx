@@ -1,5 +1,14 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { BadgeCheck, Calendar, CreditCard, Hospital, Languages, Loader2, MapPin, Star } from 'lucide-react';
+import {
+  BadgeCheck,
+  Calendar,
+  CreditCard,
+  Hospital,
+  Languages,
+  Loader2,
+  MapPin,
+  Star,
+} from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { PublicHeader } from '../../components/PublicHeader';
@@ -53,7 +62,7 @@ export function DoctorDetailPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
 
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const [todayStr] = useState(() => new Date().toISOString().slice(0, 10));
   const [selectedDate, setSelectedDate] = useState(todayStr);
   const [selectedTime, setSelectedTime] = useState('');
   const [familyMemberId, setFamilyMemberId] = useState('');
@@ -113,146 +122,153 @@ export function DoctorDetailPage() {
   });
 
   return (
-    <div className="min-h-screen bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
+    <div className="min-h-screen bg-light-surface text-light-on-surface dark:bg-dark-surface dark:text-dark-on-surface">
       <PublicHeader />
 
-      <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
         {isLoading || !doctor ? (
-          <div className="py-12 text-center text-sm text-zinc-500">
+          <div className="py-12 text-center text-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">
             {isLoading ? 'Loading doctor profile...' : 'Doctor not found.'}
           </div>
         ) : (
-          <div className="grid gap-6 lg:grid-cols-[1.35fr_1fr]">
-            <div className="space-y-6">
-              <div className="rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
-                <div className="space-y-2">
+          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+            {/* Left Column: Doctor Profile & Reviews */}
+            <div className="space-y-6 lg:col-span-7">
+              <section className="rounded-xl border border-light-outline bg-light-surface-card p-6 dark:border-dark-outline dark:bg-dark-surface-card">
+                <div className="space-y-2.5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h1 className="text-2xl font-semibold">{doctor.fullName}</h1>
                     {doctor.isVerified && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-medium text-teal-700 dark:bg-teal-950/60 dark:text-teal-300">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-light-emerald-container px-2.5 py-0.5 text-xs font-medium text-light-on-emerald-container dark:bg-dark-emerald-container dark:text-dark-on-emerald-container">
                         <BadgeCheck className="h-3.5 w-3.5" />
-                        Verified &amp; Licensed
+                        <span>Verified &amp; Licensed</span>
                       </span>
                     )}
-                  </div>
-                  <p className="text-sm font-medium text-teal-600 dark:text-teal-400">
-                    {doctor.department.name} • {doctor.qualifications.join(', ')}
-                  </p>
-                  <div className="flex flex-wrap gap-4 text-xs text-zinc-600 dark:text-zinc-400">
-                    <span>{doctor.yearsExperience} Years Experience</span>
-                    <span className="inline-flex items-center gap-1">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-light-surface-muted px-2.5 py-0.5 font-mono text-xs font-medium tabular-nums dark:bg-dark-surface-muted">
                       <MapPin className="h-3.5 w-3.5" />
-                      {doctor.roomNumber} (In-Person Checkup)
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <Languages className="h-3.5 w-3.5" />
-                      {doctor.languages.join(', ')}
+                      {doctor.roomNumber}
                     </span>
                   </div>
-                </div>
 
-                <p className="mt-5 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+                  <h1 className="font-headline text-[26px] lg:text-[34px]">{doctor.fullName}</h1>
+                  <p className="text-[15px] text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                    {doctor.qualifications.join(', ')} ({doctor.department.name}) •{' '}
+                    {doctor.yearsExperience} Years Experience
+                  </p>
+                  <p className="flex items-center gap-1.5 text-xs text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                    <Languages className="h-3.5 w-3.5" />
+                    <span>
+                      Languages: {doctor.languages.join(', ')} • In-person hospital consultations only.
+                    </span>
+                  </p>
+                </div>
+              </section>
+
+              <section className="space-y-4 rounded-xl border border-light-outline bg-light-surface-card p-6 dark:border-dark-outline dark:bg-dark-surface-card">
+                <h2 className="font-title text-lg font-semibold">Clinical Bio &amp; Conditions Treated</h2>
+                <p className="text-[15px] leading-relaxed text-light-on-surface-muted dark:text-dark-on-surface-muted">
                   {doctor.bio}
                 </p>
-
-                <div className="mt-4 flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2">
                   {doctor.conditionsTreated.map((cond) => (
                     <span
                       key={cond}
-                      className="rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-xs text-zinc-700 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300"
+                      className="rounded-full bg-light-surface-muted px-3 py-1 text-xs font-medium dark:bg-dark-surface-muted"
                     >
                       {cond}
                     </span>
                   ))}
                 </div>
-              </div>
+              </section>
 
-              <section className="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
+              <section className="space-y-4 rounded-xl border border-light-outline bg-light-surface-card p-6 dark:border-dark-outline dark:bg-dark-surface-card">
                 <div className="flex items-center gap-2">
-                  <Calendar className="h-4 w-4 text-teal-600 dark:text-teal-400" />
-                  <h2 className="font-semibold">Weekly OPD Shifts</h2>
+                  <Calendar className="h-4 w-4 text-light-on-primary-container dark:text-dark-primary" />
+                  <h2 className="font-title text-lg font-semibold">Weekly OPD Shifts (Main Campus)</h2>
                 </div>
-                <div className="mt-4 grid gap-2 text-sm sm:grid-cols-2">
+                <div className="grid gap-3 sm:grid-cols-2">
                   {doctor.shifts.map((shift) => (
                     <div
                       key={shift.id}
-                      className="flex items-center justify-between rounded-lg bg-zinc-50 px-3 py-2 dark:bg-zinc-950"
+                      className="rounded-lg border border-light-outline bg-light-surface p-3.5 dark:border-dark-outline dark:bg-dark-surface"
                     >
-                      <span className="text-xs font-medium">
+                      <p className="text-sm font-semibold">
                         {WEEKDAY_NAMES[shift.dayOfWeek]} ({shift.label})
-                      </span>
-                      <span className="text-xs text-zinc-600 dark:text-zinc-400">
+                      </p>
+                      <p className="mt-0.5 font-mono text-xs text-light-on-surface-muted dark:text-dark-on-surface-muted">
                         {shift.startTime} – {shift.endTime}
-                      </span>
+                      </p>
                     </div>
                   ))}
                 </div>
               </section>
 
-              <section className="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
+              <section className="space-y-4 rounded-xl border border-light-outline bg-light-surface-card p-6 dark:border-dark-outline dark:bg-dark-surface-card">
                 <div className="flex items-center justify-between">
-                  <h2 className="font-semibold">Verified Patient Reviews</h2>
+                  <h2 className="font-title text-lg font-semibold">Verified Patient Reviews</h2>
                   {doctor.avgRating && (
-                    <span className="inline-flex items-center gap-1 text-sm font-semibold text-amber-600 dark:text-amber-400">
-                      <Star className="h-4 w-4 fill-current" />
-                      {doctor.avgRating} ({doctor.reviewCount})
+                    <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold tabular-nums">
+                      <Star className="h-4 w-4 fill-amber text-amber" />
+                      {doctor.avgRating} / 5.0 ({doctor.reviewCount})
                     </span>
                   )}
                 </div>
-                <div className="mt-4 space-y-3">
+                <div className="space-y-3">
                   {doctor.reviews.length ? (
                     doctor.reviews.map((rev) => (
-                      <div
+                      <article
                         key={rev.id}
-                        className="rounded-lg border border-zinc-100 bg-zinc-50 p-3 text-sm dark:border-zinc-800 dark:bg-zinc-950"
+                        className="rounded-lg border border-light-outline bg-light-surface p-4 dark:border-dark-outline dark:bg-dark-surface"
                       >
                         <div className="flex items-center justify-between text-xs">
-                          <span className="font-medium">{rev.patientName}</span>
-                          <span className="text-amber-600 dark:text-amber-400">
-                            {'★'.repeat(rev.rating)}
+                          <span className="font-semibold">{rev.patientName} • Verified Visit</span>
+                          <span className="font-mono font-medium text-light-on-amber-container dark:text-dark-on-amber-container">
+                            {rev.rating}.0 ★
                           </span>
                         </div>
                         {rev.comment && (
-                          <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
+                          <p className="mt-1.5 text-xs text-light-on-surface-muted dark:text-dark-on-surface-muted">
                             {rev.comment}
                           </p>
                         )}
-                      </div>
+                      </article>
                     ))
                   ) : (
-                    <p className="text-sm text-zinc-500">No verified reviews yet.</p>
+                    <p className="text-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                      No verified reviews yet.
+                    </p>
                   )}
                 </div>
               </section>
             </div>
 
-            <aside className="h-fit rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
-              <div className="flex items-center justify-between border-b border-zinc-200 pb-4 dark:border-zinc-800">
+            {/* Right Column: Sticky Booking Card */}
+            <aside className="rounded-xl border border-light-outline bg-light-surface-card p-6 lg:sticky lg:top-24 lg:col-span-5 dark:border-dark-outline dark:bg-dark-surface-card">
+              <div className="flex items-center justify-between border-b border-light-outline pb-4 dark:border-dark-outline">
                 <div>
-                  <p className="text-xs text-zinc-500">In-Person Consultation</p>
-                  <p className="text-xl font-semibold">{formatCurrency(doctor.consultationFee)}</p>
+                  <h2 className="font-title text-lg font-semibold">Book In-Person Checkup</h2>
+                  <p className="text-xs text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                    {doctor.roomNumber} • Main Campus
+                  </p>
                 </div>
-                <span className="rounded-lg bg-zinc-100 px-2.5 py-1 text-xs font-medium dark:bg-zinc-800">
-                  {doctor.roomNumber}
-                </span>
+                <p className="font-mono text-sm font-semibold text-light-on-primary-container tabular-nums dark:text-dark-primary">
+                  {formatCurrency(doctor.consultationFee)}
+                </p>
               </div>
 
-              <div className="mt-4 space-y-4">
+              <div className="mt-5 space-y-4">
                 {bookingNotice && (
-                  <div className="rounded-lg border border-teal-200 bg-teal-50 p-3 text-xs text-teal-800 dark:border-teal-900 dark:bg-teal-950/40 dark:text-teal-300">
+                  <div className="rounded-lg bg-light-primary-container p-3 text-xs font-medium text-light-on-primary-container dark:bg-dark-primary-container dark:text-dark-on-primary-container">
                     {bookingNotice}
                   </div>
                 )}
                 {bookingError && (
-                  <div className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
+                  <div className="rounded-lg bg-light-rose-container p-3 text-xs font-medium text-light-on-rose-container dark:bg-dark-rose-container dark:text-dark-on-rose-container">
                     {bookingError}
                   </div>
                 )}
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
-                    1. Select Checkup Date
-                  </label>
+                  <label className="mb-1.5 block text-xs font-semibold">1. Select OPD Date</label>
                   <input
                     type="date"
                     min={todayStr}
@@ -261,14 +277,12 @@ export function DoctorDetailPage() {
                       setSelectedDate(e.target.value);
                       setSelectedTime('');
                     }}
-                    className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
+                    className="w-full rounded-lg border border-light-outline bg-light-surface px-3.5 py-2.5 text-sm dark:border-dark-outline dark:bg-dark-surface"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
-                    2. Select Start Time
-                  </label>
+                  <label className="mb-1.5 block text-xs font-semibold">2. Select Start Time</label>
                   <SlotPicker
                     doctorId={doctor.id}
                     date={selectedDate}
@@ -284,13 +298,11 @@ export function DoctorDetailPage() {
                 {user?.role === 'PATIENT' ? (
                   <>
                     <div>
-                      <label className="mb-1.5 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
-                        3. Booking For
-                      </label>
+                      <label className="mb-1.5 block text-xs font-semibold">3. Booking For</label>
                       <select
                         value={familyMemberId}
                         onChange={(e) => setFamilyMemberId(e.target.value)}
-                        className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-950"
+                        className="w-full rounded-lg border border-light-outline bg-light-surface px-3 py-2.5 text-sm dark:border-dark-outline dark:bg-dark-surface"
                       >
                         <option value="">Myself ({user.fullName})</option>
                         {familyMembers?.map((m) => (
@@ -302,29 +314,29 @@ export function DoctorDetailPage() {
                     </div>
 
                     <div>
-                      <label className="mb-1.5 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
-                        4. Payment Option (Required)
+                      <label className="mb-1.5 block text-xs font-semibold">
+                        4. Payment Method (No Free Booking)
                       </label>
                       <div className="grid grid-cols-2 gap-2">
                         <button
                           type="button"
                           onClick={() => setPaymentMethod('ONLINE')}
-                          className={`flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium ${
+                          className={`flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2.5 text-xs font-semibold transition-colors duration-120 ${
                             paymentMethod === 'ONLINE'
-                              ? 'border-teal-600 bg-teal-50 text-teal-800 dark:border-teal-500 dark:bg-teal-950/50 dark:text-teal-300'
-                              : 'border-zinc-300 dark:border-zinc-700'
+                              ? 'border-light-primary bg-light-primary-container text-light-on-primary-container dark:border-dark-primary dark:bg-dark-primary-container dark:text-dark-on-primary-container'
+                              : 'border-light-outline dark:border-dark-outline'
                           }`}
                         >
                           <CreditCard className="h-3.5 w-3.5" />
-                          <span>Pay Online</span>
+                          <span>Pay Online (Stripe)</span>
                         </button>
                         <button
                           type="button"
                           onClick={() => setPaymentMethod('PAY_AT_HOSPITAL')}
-                          className={`flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium ${
+                          className={`flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2.5 text-xs font-semibold transition-colors duration-120 ${
                             paymentMethod === 'PAY_AT_HOSPITAL'
-                              ? 'border-teal-600 bg-teal-50 text-teal-800 dark:border-teal-500 dark:bg-teal-950/50 dark:text-teal-300'
-                              : 'border-zinc-300 dark:border-zinc-700'
+                              ? 'border-light-primary bg-light-primary-container text-light-on-primary-container dark:border-dark-primary dark:bg-dark-primary-container dark:text-dark-on-primary-container'
+                              : 'border-light-outline dark:border-dark-outline'
                           }`}
                         >
                           <Hospital className="h-3.5 w-3.5" />
@@ -337,27 +349,33 @@ export function DoctorDetailPage() {
                       type="button"
                       disabled={!selectedTime || bookMutation.isPending}
                       onClick={() => bookMutation.mutate()}
-                      className="flex w-full items-center justify-center gap-2 rounded-lg bg-teal-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-teal-700 disabled:opacity-50 dark:bg-teal-500 dark:text-zinc-950"
+                      className="flex w-full items-center justify-center gap-2 rounded-lg bg-light-primary px-4 py-3 text-sm font-semibold text-light-on-primary transition-opacity duration-120 hover:opacity-90 disabled:opacity-50 dark:bg-dark-primary dark:text-dark-on-primary"
                     >
                       {bookMutation.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
                       <span>
                         {paymentMethod === 'ONLINE'
-                          ? 'Proceed to Stripe Payment'
-                          : 'Confirm Pay-at-Hospital Booking'}
+                          ? 'Confirm & Pay via Stripe'
+                          : 'Confirm Pay-at-Hospital Visit'}
                       </span>
                     </button>
                   </>
                 ) : (
-                  <div className="rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-center text-xs dark:border-zinc-800 dark:bg-zinc-950">
+                  <div className="rounded-lg border border-light-outline bg-light-surface p-3.5 text-center text-xs dark:border-dark-outline dark:bg-dark-surface">
                     {user ? (
                       <span>Switch to a Patient account to book appointments online.</span>
                     ) : (
                       <span>
-                        <Link to="/login" className="font-semibold text-teal-600 hover:underline">
-                          Sign in
+                        <Link
+                          to="/login"
+                          className="font-semibold text-light-on-primary-container hover:underline dark:text-dark-primary"
+                        >
+                          Sign In
                         </Link>{' '}
                         or{' '}
-                        <Link to="/register" className="font-semibold text-teal-600 hover:underline">
+                        <Link
+                          to="/register"
+                          className="font-semibold text-light-on-primary-container hover:underline dark:text-dark-primary"
+                        >
                           Register
                         </Link>{' '}
                         as a patient to book this slot.

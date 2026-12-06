@@ -1,4 +1,4 @@
-import { LogOut, Stethoscope } from 'lucide-react';
+import { Building2, LogOut } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
@@ -27,61 +27,68 @@ export function AppShell({ title, navItems, children }: AppShellProps) {
     navigate('/login');
   };
 
-  return (
-    <div className="min-h-screen bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
-      <header className="sticky top-0 z-20 border-b border-zinc-200 bg-white/90 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/90">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-3">
-            <Link
-              to="/"
-              className="flex items-center gap-2 text-lg font-semibold tracking-tight text-teal-600 dark:text-teal-400"
-            >
-              <Stethoscope className="h-5 w-5" />
-              <span>MediSlot</span>
-            </Link>
-            <span className="hidden text-zinc-300 sm:inline dark:text-zinc-700">/</span>
-            <span className="hidden text-sm font-medium text-zinc-600 sm:inline dark:text-zinc-400">
-              {title}
-            </span>
-          </div>
+  const roleBadgeStyle =
+    user?.role === 'ADMIN'
+      ? 'bg-light-amber-container text-light-on-amber-container dark:bg-dark-amber-container dark:text-dark-on-amber-container'
+      : user?.role === 'DOCTOR'
+        ? 'bg-light-emerald-container text-light-on-emerald-container dark:bg-dark-emerald-container dark:text-dark-on-emerald-container'
+        : 'bg-light-primary-container text-light-on-primary-container dark:bg-dark-primary-container dark:text-dark-on-primary-container';
 
-          <div className="flex items-center gap-2.5">
-            {user && (
-              <div className="hidden items-center gap-2 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs sm:flex dark:border-zinc-800 dark:bg-zinc-950">
-                <span className="font-medium text-zinc-800 dark:text-zinc-200">
-                  {user.fullName}
-                </span>
-                <span className="rounded bg-teal-50 px-1.5 py-0.5 font-semibold text-teal-700 dark:bg-teal-950 dark:text-teal-300">
-                  {user.role}
-                </span>
-              </div>
-            )}
-            <NotificationBell />
-            <ThemeToggle />
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
-            >
-              <LogOut className="h-3.5 w-3.5" />
-              <span>Sign out</span>
-            </button>
-          </div>
+  const roleLabel =
+    user?.role === 'ADMIN'
+      ? 'Admin Portal'
+      : user?.role === 'DOCTOR'
+        ? 'Doctor Portal'
+        : 'Patient Portal';
+
+  return (
+    <div className="flex min-h-screen flex-col bg-light-surface text-light-on-surface dark:bg-dark-surface dark:text-dark-on-surface">
+      <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-light-outline bg-light-surface-card px-4 sm:px-6 dark:border-dark-outline dark:bg-dark-surface-card">
+        <div className="flex items-center gap-3">
+          <Link to="/" className="flex items-center gap-2.5">
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary">
+              <Building2 className="h-[18px] w-[18px]" />
+            </span>
+            <span className="font-headline text-2xl tracking-[-0.15px]">MediSlot</span>
+          </Link>
+          <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${roleBadgeStyle}`}>
+            {roleLabel}
+          </span>
+          <span className="hidden text-xs text-light-on-surface-muted lg:inline dark:text-dark-on-surface-muted">
+            • {title}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2.5">
+          {user && (
+            <span className="hidden text-sm font-semibold sm:inline">{user.fullName}</span>
+          )}
+          <NotificationBell />
+          <ThemeToggle />
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-light-outline bg-light-surface-card px-3 text-xs font-semibold text-light-on-surface transition-colors duration-120 hover:bg-light-surface-muted dark:border-dark-outline dark:bg-dark-surface-card dark:text-dark-on-surface dark:hover:bg-dark-surface-muted"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Sign out</span>
+          </button>
         </div>
       </header>
 
-      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 py-6 sm:px-6 md:grid-cols-[220px_1fr]">
-        <aside className="space-y-1">
+      <div className="flex flex-1 flex-col md:flex-row">
+        {/* Persistent Desktop Sidebar + Mobile Horizontal Strip */}
+        <aside className="flex shrink-0 gap-1 overflow-x-auto border-b border-light-outline bg-light-surface-card p-3 md:w-60 md:flex-col md:border-r md:border-b-0 md:p-4 dark:border-dark-outline dark:bg-dark-surface-card">
           {navItems.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
               end={item.end}
               className={({ isActive }) =>
-                `flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition ${
+                `flex shrink-0 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors duration-120 ${
                   isActive
-                    ? 'bg-teal-600 text-white dark:bg-teal-500 dark:text-zinc-950'
-                    : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-100'
+                    ? 'bg-light-primary-container text-light-on-primary-container dark:bg-dark-primary-container dark:text-dark-on-primary-container'
+                    : 'text-light-on-surface-muted hover:bg-light-surface-muted hover:text-light-on-surface dark:text-dark-on-surface-muted dark:hover:bg-dark-surface-muted dark:hover:text-dark-on-surface'
                 }`
               }
             >
@@ -91,7 +98,9 @@ export function AppShell({ title, navItems, children }: AppShellProps) {
           ))}
         </aside>
 
-        <main className="min-w-0">{children}</main>
+        <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
+          <div className="mx-auto max-w-6xl">{children}</div>
+        </main>
       </div>
     </div>
   );

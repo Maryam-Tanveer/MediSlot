@@ -55,23 +55,27 @@ export function PrescriptionPrintModal({
 }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="w-full max-w-2xl rounded-2xl border border-zinc-200 bg-white p-6 text-zinc-900 shadow-xl dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100">
-        <div className="flex items-center justify-between border-b border-zinc-200 pb-3 dark:border-zinc-800">
+      <div className="w-full max-w-2xl rounded-xl border border-light-outline bg-light-surface-card p-6 text-light-on-surface shadow-xl dark:border-dark-outline dark:bg-dark-surface-card dark:text-dark-on-surface">
+        <div className="flex items-center justify-between border-b border-light-outline pb-3 dark:border-dark-outline">
           <div>
             <h2 className="text-lg font-semibold">MediSlot Digital Prescription</h2>
-            <p className="text-xs text-zinc-500">
-              Booking: {prescription.appointment.bookingCode} • Date:{' '}
+            <p className="font-mono text-xs text-light-on-surface-muted dark:text-dark-on-surface-muted">
+              {prescription.appointment.bookingCode} •{' '}
               {prescription.appointment.appointmentDate.slice(0, 10)}
             </p>
           </div>
-          <button type="button" onClick={onClose} className="rounded p-1 hover:bg-zinc-100 dark:hover:bg-zinc-800">
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg p-1 hover:bg-light-surface-muted dark:hover:bg-dark-surface-muted"
+          >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="mt-4 grid gap-3 rounded-xl bg-zinc-50 p-4 text-xs sm:grid-cols-2 dark:bg-zinc-950">
+        <div className="mt-4 grid gap-3 rounded-xl border border-light-outline bg-light-surface p-4 text-xs sm:grid-cols-2 dark:border-dark-outline dark:bg-dark-surface">
           <div>
-            <p className="text-zinc-500">Doctor</p>
+            <p className="text-light-on-surface-muted dark:text-dark-on-surface-muted">Doctor</p>
             <p className="font-semibold">{prescription.doctor.fullName}</p>
             <p>
               {prescription.doctor.qualifications.join(', ')} • {prescription.doctor.department.name} (
@@ -79,7 +83,7 @@ export function PrescriptionPrintModal({
             </p>
           </div>
           <div>
-            <p className="text-zinc-500">Patient</p>
+            <p className="text-light-on-surface-muted dark:text-dark-on-surface-muted">Patient</p>
             <p className="font-semibold">
               {prescription.familyMember ? prescription.familyMember.fullName : patientName}
             </p>
@@ -92,7 +96,7 @@ export function PrescriptionPrintModal({
         <div className="mt-4 overflow-x-auto">
           <table className="w-full border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-zinc-200 text-zinc-500 dark:border-zinc-800">
+              <tr className="border-b border-light-outline text-light-on-surface-muted dark:border-dark-outline dark:text-dark-on-surface-muted">
                 <th className="py-2 pr-3">Medicine</th>
                 <th className="py-2 pr-3">Dosage</th>
                 <th className="py-2 pr-3">Schedule (M / A / N)</th>
@@ -100,7 +104,7 @@ export function PrescriptionPrintModal({
                 <th className="py-2">Instructions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
+            <tbody className="divide-y divide-light-outline dark:divide-dark-outline">
               {prescription.medicines.map((m, idx) => (
                 <tr key={idx}>
                   <td className="py-2 pr-3 font-medium">{m.name}</td>
@@ -110,7 +114,7 @@ export function PrescriptionPrintModal({
                       .filter(Boolean)
                       .join(' • ') || 'As directed'}
                   </td>
-                  <td className="py-2 pr-3">{m.days}d</td>
+                  <td className="py-2 pr-3 font-mono">{m.days}d</td>
                   <td className="py-2">{m.instructions || '-'}</td>
                 </tr>
               ))}
@@ -119,15 +123,16 @@ export function PrescriptionPrintModal({
         </div>
 
         {(prescription.notes || prescription.followUpDate) && (
-          <div className="mt-4 rounded-lg border border-zinc-200 p-3 text-xs dark:border-zinc-800">
+          <div className="mt-4 rounded-lg border border-light-outline bg-light-surface p-3 text-xs dark:border-dark-outline dark:bg-dark-surface">
             {prescription.notes && (
               <p>
                 <strong>Doctor Notes:</strong> {prescription.notes}
               </p>
             )}
             {prescription.followUpDate && (
-              <p className="mt-1 text-teal-700 dark:text-teal-400">
-                <strong>Next Follow-up Date:</strong> {prescription.followUpDate.slice(0, 10)}
+              <p className="mt-1 font-medium text-light-on-primary-container dark:text-dark-primary">
+                <strong>Next Follow-up Date:</strong>{' '}
+                <span className="font-mono">{prescription.followUpDate.slice(0, 10)}</span>
               </p>
             )}
           </div>
@@ -137,7 +142,7 @@ export function PrescriptionPrintModal({
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 px-4 py-2 text-xs font-medium text-white dark:bg-teal-500 dark:text-zinc-950"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-light-primary px-4 py-2 text-xs font-semibold text-light-on-primary hover:opacity-90 dark:bg-dark-primary dark:text-dark-on-primary"
           >
             <Printer className="h-3.5 w-3.5" />
             <span>Print / Save PDF</span>
@@ -159,13 +164,19 @@ export function CertificatePrintModal({
 }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="w-full max-w-xl rounded-2xl border border-zinc-200 bg-white p-6 text-zinc-900 shadow-xl dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100">
-        <div className="flex items-center justify-between border-b border-zinc-200 pb-3 dark:border-zinc-800">
+      <div className="w-full max-w-xl rounded-xl border border-light-outline bg-light-surface-card p-6 text-light-on-surface shadow-xl dark:border-dark-outline dark:bg-dark-surface-card dark:text-dark-on-surface">
+        <div className="flex items-center justify-between border-b border-light-outline pb-3 dark:border-dark-outline">
           <div>
             <h2 className="text-lg font-semibold">MediSlot Medical Leave / Fitness Certificate</h2>
-            <p className="font-mono text-xs text-zinc-500">{certificate.certificateCode}</p>
+            <p className="font-mono text-xs text-light-on-surface-muted dark:text-dark-on-surface-muted">
+              {certificate.certificateCode}
+            </p>
           </div>
-          <button type="button" onClick={onClose} className="rounded p-1 hover:bg-zinc-100 dark:hover:bg-zinc-800">
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg p-1 hover:bg-light-surface-muted dark:hover:bg-dark-surface-muted"
+          >
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -181,19 +192,19 @@ export function CertificatePrintModal({
           </p>
           <p>
             Medical rest / leave of <strong>{certificate.restDays} day(s)</strong> is advised from{' '}
-            <strong>{certificate.validFrom.slice(0, 10)}</strong> to{' '}
-            <strong>{certificate.validTo.slice(0, 10)}</strong>.
+            <strong className="font-mono">{certificate.validFrom.slice(0, 10)}</strong> to{' '}
+            <strong className="font-mono">{certificate.validTo.slice(0, 10)}</strong>.
           </p>
           {certificate.remarks && (
-            <p className="text-xs text-zinc-600 dark:text-zinc-400">
+            <p className="text-xs text-light-on-surface-muted dark:text-dark-on-surface-muted">
               Remarks: {certificate.remarks}
             </p>
           )}
-          <div className="border-t border-zinc-200 pt-4 text-xs dark:border-zinc-800">
+          <div className="border-t border-light-outline pt-4 text-xs dark:border-dark-outline">
             <p className="font-semibold">{certificate.doctor.fullName}</p>
             <p>
               {certificate.doctor.qualifications.join(', ')} • License:{' '}
-              {certificate.doctor.licenseNumber}
+              <span className="font-mono">{certificate.doctor.licenseNumber}</span>
             </p>
           </div>
         </div>
@@ -202,7 +213,7 @@ export function CertificatePrintModal({
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 px-4 py-2 text-xs font-medium text-white dark:bg-teal-500 dark:text-zinc-950"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-light-primary px-4 py-2 text-xs font-semibold text-light-on-primary hover:opacity-90 dark:bg-dark-primary dark:text-dark-on-primary"
           >
             <Printer className="h-3.5 w-3.5" />
             <span>Print / Save PDF</span>

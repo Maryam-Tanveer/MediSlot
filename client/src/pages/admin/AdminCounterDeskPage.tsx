@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { QrCode, Search, Stethoscope } from 'lucide-react';
+import { CheckCircle2, QrCode, Search, Stethoscope } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { AppShell } from '../../components/AppShell';
 import { api, getApiErrorMessage } from '../../lib/api';
@@ -112,68 +112,87 @@ export function AdminCounterDeskPage() {
   return (
     <AppShell title="Counter Desk & Vitals" navItems={adminNavItems}>
       <div className="space-y-6">
-        <section className="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
-          <div className="flex items-center gap-2">
-            <QrCode className="h-5 w-5 text-teal-600 dark:text-teal-400" />
-            <h1 className="text-lg font-semibold">QR Scan / Booking Code Check-In</h1>
+        <section className="rounded-xl border border-light-outline bg-light-surface-card p-5 dark:border-dark-outline dark:bg-dark-surface-card">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-light-primary-container text-light-on-primary-container dark:bg-dark-primary-container dark:text-dark-on-primary-container">
+              <QrCode className="h-4 w-4" />
+            </div>
+            <h1 className="font-headline text-lg font-normal text-light-on-surface dark:text-dark-on-surface">
+              QR Scan / Booking Code Check-In
+            </h1>
           </div>
-          <form onSubmit={handleLookup} className="mt-3 flex gap-2">
+          <form onSubmit={handleLookup} className="mt-4 flex flex-col gap-2 sm:flex-row">
             <div className="relative flex-1">
-              <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+              <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-light-on-surface-muted dark:text-dark-on-surface-muted" />
               <input
                 value={lookupCode}
                 onChange={(e) => setLookupCode(e.target.value)}
                 placeholder="Paste QR token or Booking Code (e.g. MS-261206-A1B2)..."
-                className="w-full rounded-lg border border-zinc-300 bg-white py-2 pr-3 pl-9 text-sm dark:border-zinc-700 dark:bg-zinc-950"
+                className="w-full rounded-lg border border-light-outline bg-light-surface py-2.5 pr-3.5 pl-10 font-mono text-sm text-light-on-surface outline-none focus:border-light-primary dark:border-dark-outline dark:bg-dark-surface dark:text-dark-on-surface dark:focus:border-dark-primary"
               />
             </div>
             <button
               type="submit"
-              className="rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white dark:bg-teal-500 dark:text-zinc-950"
+              className="rounded-lg bg-light-primary px-5 py-2.5 text-sm font-semibold text-light-on-primary transition-colors hover:opacity-90 dark:bg-dark-primary dark:text-dark-on-primary"
             >
               Find Booking
             </button>
           </form>
 
           {notice && (
-            <div className="mt-3 rounded-lg border border-teal-200 bg-teal-50 px-3.5 py-2 text-sm text-teal-800 dark:border-teal-900 dark:bg-teal-950/40 dark:text-teal-300">
-              {notice}
+            <div className="mt-3 flex items-center gap-2 rounded-lg border border-light-emerald/30 bg-light-emerald-container px-4 py-2.5 text-sm font-medium text-light-on-emerald-container dark:border-dark-emerald/30 dark:bg-dark-emerald-container dark:text-dark-on-emerald-container">
+              <CheckCircle2 className="h-4 w-4 shrink-0" />
+              <span>{notice}</span>
             </div>
           )}
           {error && (
-            <div className="mt-3 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
+            <div className="mt-3 rounded-lg border border-light-rose/30 bg-light-rose-container px-4 py-2.5 text-sm font-medium text-light-on-rose-container dark:border-dark-rose/30 dark:bg-dark-rose-container dark:text-dark-on-rose-container">
               {error}
             </div>
           )}
         </section>
 
-        <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
-          <section className="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
-            <h2 className="font-semibold">Today&apos;s OPD Appointments</h2>
-            <div className="mt-3 divide-y divide-zinc-100 text-sm dark:divide-zinc-800">
+        <div className="grid gap-6 lg:grid-cols-12">
+          <section className="rounded-xl border border-light-outline bg-light-surface-card p-5 lg:col-span-7 dark:border-dark-outline dark:bg-dark-surface-card">
+            <h2 className="border-b border-light-outline pb-3 font-headline text-base font-normal text-light-on-surface dark:border-dark-outline dark:text-dark-on-surface">
+              Today&apos;s OPD Appointments
+            </h2>
+            <div className="mt-3 divide-y divide-light-outline text-sm dark:divide-dark-outline">
               {todayList?.length ? (
                 todayList.map((appt) => (
                   <div
                     key={appt.id}
-                    className="flex flex-wrap items-center justify-between gap-2 py-3"
+                    className="flex flex-wrap items-center justify-between gap-2 py-3.5"
                   >
                     <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs text-zinc-500">{appt.bookingCode}</span>
-                        <span className="rounded bg-zinc-100 px-2 py-0.5 text-[11px] font-medium dark:bg-zinc-800">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono text-xs font-medium tabular-nums text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                          {appt.bookingCode}
+                        </span>
+                        <span
+                          className={`rounded px-2 py-0.5 font-mono text-[10px] font-medium ${
+                            appt.status === 'CHECKED_IN' || appt.status === 'COMPLETED'
+                              ? 'bg-light-emerald-container text-light-on-emerald-container dark:bg-dark-emerald-container dark:text-dark-on-emerald-container'
+                              : appt.status === 'NO_SHOW'
+                                ? 'bg-light-rose-container text-light-on-rose-container dark:bg-dark-rose-container dark:text-dark-on-rose-container'
+                                : 'bg-light-amber-container text-light-on-amber-container dark:bg-dark-amber-container dark:text-dark-on-amber-container'
+                          }`}
+                        >
                           {appt.status}
                         </span>
                         {appt.payment && (
-                          <span className="text-xs font-medium text-teal-600 dark:text-teal-400">
+                          <span className="font-mono text-xs font-medium text-light-primary dark:text-dark-primary">
                             {formatCurrency(appt.payment.amount)} ({appt.payment.status})
                           </span>
                         )}
                       </div>
-                      <p className="mt-0.5 font-medium">
+                      <p className="mt-1 font-semibold text-light-on-surface dark:text-dark-on-surface">
                         {appt.familyMember ? appt.familyMember.fullName : appt.patient.user.fullName}{' '}
-                        → {appt.doctor?.fullName || appt.healthPackage?.name}
+                        <span className="font-normal text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                          → {appt.doctor?.fullName || appt.healthPackage?.name}
+                        </span>
                       </p>
-                      <p className="text-xs text-zinc-500">
+                      <p className="mt-0.5 font-mono text-xs text-light-on-surface-muted dark:text-dark-on-surface-muted">
                         {appt.startTime} {appt.doctor ? `• ${appt.doctor.roomNumber}` : ''}
                       </p>
                     </div>
@@ -182,7 +201,7 @@ export function AdminCounterDeskPage() {
                         <button
                           type="button"
                           onClick={() => selectAppointment(appt)}
-                          className="rounded-lg bg-teal-600 px-3 py-1.5 text-xs font-medium text-white dark:bg-teal-500 dark:text-zinc-950"
+                          className="rounded-lg bg-light-primary px-3 py-1.5 text-xs font-semibold text-light-on-primary transition-colors hover:opacity-90 dark:bg-dark-primary dark:text-dark-on-primary"
                         >
                           {appt.status === 'CHECKED_IN' ? 'Edit Vitals' : 'Check-In'}
                         </button>
@@ -191,7 +210,7 @@ export function AdminCounterDeskPage() {
                         <button
                           type="button"
                           onClick={() => noShowMutation.mutate(appt.id)}
-                          className="rounded-lg border border-zinc-300 px-2.5 py-1.5 text-xs dark:border-zinc-700"
+                          className="rounded-lg border border-light-outline bg-light-surface px-3 py-1.5 text-xs font-medium text-light-on-surface transition-colors hover:border-light-rose hover:text-light-rose dark:border-dark-outline dark:bg-dark-surface dark:text-dark-on-surface dark:hover:border-dark-rose dark:hover:text-dark-rose"
                         >
                           No-Show
                         </button>
@@ -200,41 +219,48 @@ export function AdminCounterDeskPage() {
                   </div>
                 ))
               ) : (
-                <p className="py-6 text-sm text-zinc-500">No appointments scheduled for today.</p>
+                <p className="py-8 text-center text-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                  No appointments scheduled for today.
+                </p>
               )}
             </div>
           </section>
 
-          <section className="h-fit rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
-            <div className="flex items-center gap-2">
-              <Stethoscope className="h-4 w-4 text-teal-600 dark:text-teal-400" />
-              <h2 className="font-semibold">Check-In, Payment &amp; Pre-Checkup Vitals</h2>
+          <section className="h-fit rounded-xl border border-light-outline bg-light-surface-card p-5 lg:col-span-5 dark:border-dark-outline dark:bg-dark-surface-card">
+            <div className="flex items-center gap-2 border-b border-light-outline pb-3 dark:border-dark-outline">
+              <Stethoscope className="h-4 w-4 text-light-primary dark:text-dark-primary" />
+              <h2 className="font-headline text-base font-normal text-light-on-surface dark:text-dark-on-surface">
+                Check-In, Payment &amp; Vitals
+              </h2>
             </div>
 
             {!selected ? (
-              <p className="py-8 text-sm text-zinc-500">
+              <p className="py-10 text-center text-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">
                 Select a patient on the left or scan their QR code to collect payment and record vitals.
               </p>
             ) : (
               <div className="mt-4 space-y-4">
-                <div className="rounded-lg bg-zinc-50 p-3 text-xs dark:bg-zinc-950">
-                  <p className="font-semibold">
+                <div className="rounded-lg border border-light-outline bg-light-surface p-3.5 text-xs dark:border-dark-outline dark:bg-dark-surface">
+                  <p className="font-semibold text-light-on-surface dark:text-dark-on-surface">
                     {selected.familyMember
                       ? selected.familyMember.fullName
                       : selected.patient.user.fullName}{' '}
-                    ({selected.bookingCode})
+                    <span className="font-mono text-light-primary dark:text-dark-primary">
+                      ({selected.bookingCode})
+                    </span>
                   </p>
-                  <p className="text-zinc-500">
+                  <p className="mt-0.5 text-light-on-surface-muted dark:text-dark-on-surface-muted">
                     {selected.doctor?.fullName || selected.healthPackage?.name} • {selected.startTime}
                   </p>
                 </div>
 
                 {selected.payment?.status === 'UNPAID' && (
-                  <label className="flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs font-medium text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+                  <label className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-light-amber/40 bg-light-amber-container p-3.5 text-xs font-semibold text-light-on-amber-container dark:border-dark-amber/40 dark:bg-dark-amber-container dark:text-dark-on-amber-container">
                     <input
                       type="checkbox"
                       checked={collectPayment}
                       onChange={(e) => setCollectPayment(e.target.checked)}
+                      className="accent-light-primary dark:accent-dark-primary"
                     />
                     <span>
                       Collect {formatCurrency(selected.payment.amount)} (Pay at Hospital) and mark PAID
@@ -244,51 +270,61 @@ export function AdminCounterDeskPage() {
 
                 <div className="grid grid-cols-2 gap-3 text-xs">
                   <div>
-                    <label className="mb-1 block text-zinc-500">Blood Pressure</label>
+                    <label className="mb-1 block font-medium text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                      Blood Pressure
+                    </label>
                     <input
                       placeholder="120/80"
                       value={bp}
                       onChange={(e) => setBp(e.target.value)}
-                      className="w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 dark:border-zinc-700 dark:bg-zinc-950"
+                      className="w-full rounded-lg border border-light-outline bg-light-surface px-3 py-2 font-mono text-light-on-surface outline-none focus:border-light-primary dark:border-dark-outline dark:bg-dark-surface dark:text-dark-on-surface"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-zinc-500">Temperature</label>
+                    <label className="mb-1 block font-medium text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                      Temperature
+                    </label>
                     <input
                       placeholder="98.6 F"
                       value={temp}
                       onChange={(e) => setTemp(e.target.value)}
-                      className="w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 dark:border-zinc-700 dark:bg-zinc-950"
+                      className="w-full rounded-lg border border-light-outline bg-light-surface px-3 py-2 font-mono text-light-on-surface outline-none focus:border-light-primary dark:border-dark-outline dark:bg-dark-surface dark:text-dark-on-surface"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-zinc-500">Weight (kg)</label>
+                    <label className="mb-1 block font-medium text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                      Weight (kg)
+                    </label>
                     <input
                       type="number"
                       step="0.1"
                       placeholder="70"
                       value={weight}
                       onChange={(e) => setWeight(e.target.value)}
-                      className="w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 dark:border-zinc-700 dark:bg-zinc-950"
+                      className="w-full rounded-lg border border-light-outline bg-light-surface px-3 py-2 font-mono text-light-on-surface outline-none focus:border-light-primary dark:border-dark-outline dark:bg-dark-surface dark:text-dark-on-surface"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-zinc-500">Pulse (bpm)</label>
+                    <label className="mb-1 block font-medium text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                      Pulse (bpm)
+                    </label>
                     <input
                       type="number"
                       placeholder="76"
                       value={pulse}
                       onChange={(e) => setPulse(e.target.value)}
-                      className="w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 dark:border-zinc-700 dark:bg-zinc-950"
+                      className="w-full rounded-lg border border-light-outline bg-light-surface px-3 py-2 font-mono text-light-on-surface outline-none focus:border-light-primary dark:border-dark-outline dark:bg-dark-surface dark:text-dark-on-surface"
                     />
                   </div>
                   <div className="col-span-2">
-                    <label className="mb-1 block text-zinc-500">Blood Sugar</label>
+                    <label className="mb-1 block font-medium text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                      Blood Sugar
+                    </label>
                     <input
                       placeholder="110 mg/dL (Random)"
                       value={sugar}
                       onChange={(e) => setSugar(e.target.value)}
-                      className="w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 dark:border-zinc-700 dark:bg-zinc-950"
+                      className="w-full rounded-lg border border-light-outline bg-light-surface px-3 py-2 font-mono text-light-on-surface outline-none focus:border-light-primary dark:border-dark-outline dark:bg-dark-surface dark:text-dark-on-surface"
                     />
                   </div>
                 </div>
@@ -297,9 +333,9 @@ export function AdminCounterDeskPage() {
                   type="button"
                   disabled={checkInMutation.isPending}
                   onClick={() => checkInMutation.mutate()}
-                  className="w-full rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white dark:bg-teal-500 dark:text-zinc-950"
+                  className="w-full rounded-lg bg-light-primary px-4 py-2.5 text-sm font-semibold text-light-on-primary transition-colors hover:opacity-90 disabled:opacity-50 dark:bg-dark-primary dark:text-dark-on-primary"
                 >
-                  {checkInMutation.isPending ? 'Saving...' : 'Confirm Check-In & Save Vitals'}
+                  Confirm Check-In &amp; Send to Doctor
                 </button>
               </div>
             )}

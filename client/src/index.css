@@ -1,38 +1,73 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
-:root {
-  --ms-bg: #fafafa;
-  --ms-surface: #ffffff;
-  --ms-surface-muted: #f4f4f5;
-  --ms-text: #18181b;
-  --ms-text-muted: #52525b;
-  --ms-border: #e4e4e7;
-  --ms-accent: #0d9488;
-}
+@theme {
+  --color-emerald: #059669;
+  --color-amber: #D97706;
+  --color-rose: #E11D48;
 
-.dark {
-  --ms-bg: #09090b;
-  --ms-surface: #111114;
-  --ms-surface-muted: #18181b;
-  --ms-text: #f4f4f5;
-  --ms-text-muted: #a1a1aa;
-  --ms-border: #27272a;
-  --ms-accent: #14b8a6;
+  --color-light-primary: #0D9488;
+  --color-light-on-primary: #1D1D1D;
+  --color-light-primary-container: #E6F4F0;
+  --color-light-on-primary-container: #005049;
+  --color-light-surface: #FAFAFA;
+  --color-light-surface-card: #FFFFFF;
+  --color-light-surface-muted: #F4F4F5;
+  --color-light-outline: #E4E4E7;
+  --color-light-on-surface: #18181B;
+  --color-light-on-surface-muted: #52525B;
+  --color-light-emerald-container: #F4FFF6;
+  --color-light-on-emerald-container: #005137;
+  --color-light-amber-container: #FFEDE3;
+  --color-light-on-amber-container: #6E3900;
+  --color-light-rose-container: #FFEDEC;
+  --color-light-on-rose-container: #920028;
+
+  --color-dark-primary: #14B8A6;
+  --color-dark-on-primary: #00201D;
+  --color-dark-primary-container: #003732;
+  --color-dark-on-primary-container: #89F5E7;
+  --color-dark-surface: #09090B;
+  --color-dark-surface-card: #111114;
+  --color-dark-surface-muted: #18181B;
+  --color-dark-outline: #27272A;
+  --color-dark-on-surface: #F4F4F5;
+  --color-dark-on-surface-muted: #A1A1AA;
+  --color-dark-emerald-container: #003825;
+  --color-dark-on-emerald-container: #85F8C4;
+  --color-dark-amber-container: #4D2600;
+  --color-dark-on-amber-container: #FFDCC3;
+  --color-dark-rose-container: #68001A;
+  --color-dark-on-rose-container: #FFDADA;
+
+  --font-display: "Alata", system-ui, sans-serif;
+  --font-headline: "Alata", system-ui, sans-serif;
+  --font-title: "Instrument Sans", system-ui, sans-serif;
+  --font-body: "Instrument Sans", system-ui, sans-serif;
+  --font-label: "Instrument Sans", system-ui, sans-serif;
+  --font-mono: "Spline Sans Mono", ui-monospace, monospace;
 }
 
 @layer base {
   html {
-    background-color: var(--ms-bg);
-    color: var(--ms-text);
+    background-color: var(--color-light-surface);
+    color: var(--color-light-on-surface);
+    font-family: var(--font-body);
     -webkit-font-smoothing: antialiased;
+  }
+
+  html.dark {
+    background-color: var(--color-dark-surface);
+    color: var(--color-dark-on-surface);
   }
 
   body {
     margin: 0;
     min-height: 100vh;
-    background-color: var(--ms-bg);
-    color: var(--ms-text);
-    transition: background-color 150ms ease, color 150ms ease;
+    transition: background-color 120ms ease-out, color 120ms ease-out;
+  }
+
+  h1, h2 {
+    font-family: var(--font-headline);
   }
 }

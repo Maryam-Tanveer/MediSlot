@@ -1,4 +1,4 @@
-import { ArrowRight, Stethoscope } from 'lucide-react';
+import { ArrowRight, Building2 } from 'lucide-react';
 import { Link, NavLink } from 'react-router-dom';
 import { getHomeRouteForRole, useAuth } from '../contexts/AuthContext';
 import { ThemeToggle } from './ThemeToggle';
@@ -7,25 +7,29 @@ export function PublicHeader() {
   const { user } = useAuth();
 
   const linkClass = ({ isActive }: { isActive: boolean }) =>
-    `text-sm font-medium transition ${
+    `py-5 text-sm font-semibold tracking-[0.1px] transition-colors duration-120 ${
       isActive
-        ? 'text-teal-600 dark:text-teal-400'
-        : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
+        ? 'border-b-2 border-light-primary text-light-on-primary-container dark:border-dark-primary dark:text-dark-primary'
+        : 'text-light-on-surface-muted hover:text-light-on-surface dark:text-dark-on-surface-muted dark:hover:text-dark-on-surface'
     }`;
 
   return (
-    <header className="sticky top-0 z-20 border-b border-zinc-200 bg-white/90 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/90">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
-        <div className="flex items-center gap-6">
+    <header className="sticky top-0 z-30 border-b border-light-outline bg-light-surface-card dark:border-dark-outline dark:bg-dark-surface-card">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-4 sm:px-6">
+        <div className="flex items-center gap-8">
           <Link
             to="/"
-            className="flex items-center gap-2 text-lg font-semibold tracking-tight text-teal-600 dark:text-teal-400"
+            className="flex items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary"
           >
-            <Stethoscope className="h-5 w-5" />
-            <span>MediSlot</span>
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary">
+              <Building2 className="h-[18px] w-[18px]" />
+            </span>
+            <span className="font-headline text-2xl tracking-[-0.15px] text-light-on-surface dark:text-dark-on-surface">
+              MediSlot
+            </span>
           </Link>
 
-          <nav className="hidden items-center gap-5 md:flex">
+          <nav aria-label="Primary Navigation" className="hidden items-center gap-6 md:flex">
             <NavLink to="/" end className={linkClass}>
               Home
             </NavLink>
@@ -38,12 +42,12 @@ export function PublicHeader() {
           </nav>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-3">
           <ThemeToggle />
           {user ? (
             <Link
               to={getHomeRouteForRole(user.role)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 px-3.5 py-2 text-sm font-medium text-white transition hover:bg-teal-700 dark:bg-teal-500 dark:text-zinc-950 dark:hover:bg-teal-400"
+              className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg bg-light-primary px-4 py-2 text-sm font-semibold text-light-on-primary transition-opacity duration-120 hover:opacity-90 dark:bg-dark-primary dark:text-dark-on-primary"
             >
               <span>Open Portal</span>
               <ArrowRight className="h-4 w-4" />
@@ -52,13 +56,13 @@ export function PublicHeader() {
             <>
               <Link
                 to="/login"
-                className="rounded-lg border border-zinc-200 px-3.5 py-2 text-sm font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-900"
+                className="shrink-0 whitespace-nowrap rounded-lg border border-light-outline bg-light-surface-card px-3.5 py-2 text-sm font-semibold text-light-on-surface transition-colors duration-120 hover:bg-light-surface-muted dark:border-dark-outline dark:bg-dark-surface-card dark:text-dark-on-surface dark:hover:bg-dark-surface-muted"
               >
-                Sign in
+                Sign In
               </Link>
               <Link
                 to="/register"
-                className="rounded-lg bg-teal-600 px-3.5 py-2 text-sm font-medium text-white transition hover:bg-teal-700 dark:bg-teal-500 dark:text-zinc-950 dark:hover:bg-teal-400"
+                className="shrink-0 whitespace-nowrap rounded-lg bg-light-primary px-3.5 py-2 text-sm font-semibold text-light-on-primary transition-opacity duration-120 hover:opacity-90 dark:bg-dark-primary dark:text-dark-on-primary"
               >
                 Register
               </Link>

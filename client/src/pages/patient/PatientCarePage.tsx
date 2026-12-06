@@ -27,7 +27,7 @@ interface TrackerLog {
 export function PatientCarePage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const [todayStr] = useState(() => new Date().toISOString().slice(0, 10));
 
   const [selectedRx, setSelectedRx] = useState<PrintablePrescription | null>(null);
   const [selectedCert, setSelectedCert] = useState<PrintableCertificate | null>(null);
@@ -83,24 +83,26 @@ export function PatientCarePage() {
     );
 
   return (
-    <AppShell title="Prescriptions & Medicine Tracker" navItems={patientNavItems}>
+    <AppShell title="Prescriptions & Med Tracker" navItems={patientNavItems}>
       <div className="space-y-6">
-        <section className="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
+        <section className="rounded-xl border border-light-outline bg-light-surface-card p-6 dark:border-dark-outline dark:bg-dark-surface-card">
           <div className="flex items-center gap-2">
-            <CheckSquare className="h-5 w-5 text-teal-600 dark:text-teal-400" />
-            <h1 className="text-lg font-semibold">Today&apos;s Daily Medicine Tracker ({todayStr})</h1>
+            <CheckSquare className="h-5 w-5 text-light-on-primary-container dark:text-dark-primary" />
+            <h1 className="font-headline text-2xl">
+              Daily Medicine Tracker (<span className="font-mono text-lg">{todayStr}</span>)
+            </h1>
           </div>
           <div className="mt-4 space-y-3">
             {care?.prescriptions?.length ? (
               care.prescriptions.slice(0, 3).map((rx) => (
                 <div
                   key={rx.id}
-                  className="rounded-lg border border-zinc-200 p-4 text-xs dark:border-zinc-800"
+                  className="rounded-lg border border-light-outline bg-light-surface p-4 text-xs dark:border-dark-outline dark:bg-dark-surface"
                 >
                   <p className="font-semibold">
                     {rx.diagnosis} — {rx.doctor.fullName}
                   </p>
-                  <div className="mt-2 space-y-2">
+                  <div className="mt-2.5 space-y-2">
                     {rx.medicines.map((med, idx) => (
                       <div key={idx} className="flex flex-wrap items-center justify-between gap-2">
                         <span>
@@ -125,10 +127,10 @@ export function PatientCarePage() {
                                     doseSlot: slot,
                                   })
                                 }
-                                className={`rounded-md border px-2.5 py-1 font-medium ${
+                                className={`rounded-lg border px-3 py-1 font-semibold transition-colors duration-120 ${
                                   checked
-                                    ? 'border-teal-600 bg-teal-600 text-white dark:border-teal-500 dark:bg-teal-500 dark:text-zinc-950'
-                                    : 'border-zinc-300 dark:border-zinc-700'
+                                    ? 'border-light-primary bg-light-primary-container text-light-on-primary-container dark:border-dark-primary dark:bg-dark-primary-container dark:text-dark-on-primary-container'
+                                    : 'border-light-outline bg-light-surface-card dark:border-dark-outline dark:bg-dark-surface-card'
                                 }`}
                               >
                                 {checked ? '✓ ' : ''}
@@ -143,92 +145,101 @@ export function PatientCarePage() {
                 </div>
               ))
             ) : (
-              <p className="text-sm text-zinc-500">No active prescriptions yet.</p>
+              <p className="text-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                No active prescriptions yet.
+              </p>
             )}
           </div>
         </section>
 
         <div className="grid gap-6 md:grid-cols-2">
-          <section className="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
+          <section className="rounded-xl border border-light-outline bg-light-surface-card p-6 dark:border-dark-outline dark:bg-dark-surface-card">
             <div className="flex items-center gap-2">
-              <FileText className="h-4 w-4 text-teal-600 dark:text-teal-400" />
-              <h2 className="font-semibold">Digital Prescriptions</h2>
+              <FileText className="h-4 w-4 text-light-on-primary-container dark:text-dark-primary" />
+              <h2 className="font-title text-base font-semibold">Digital Prescriptions</h2>
             </div>
-            <div className="mt-3 divide-y divide-zinc-100 text-sm dark:divide-zinc-800">
+            <div className="mt-3 divide-y divide-light-outline text-sm dark:divide-dark-outline">
               {care?.prescriptions?.length ? (
                 care.prescriptions.map((rx) => (
                   <div key={rx.id} className="flex items-center justify-between py-2.5">
                     <div>
                       <p className="font-medium">{rx.diagnosis}</p>
-                      <p className="text-xs text-zinc-500">
-                        {rx.doctor.fullName} • {rx.appointment.appointmentDate.slice(0, 10)}
+                      <p className="text-xs text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                        {rx.doctor.fullName} •{' '}
+                        <span className="font-mono">
+                          {rx.appointment.appointmentDate.slice(0, 10)}
+                        </span>
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => setSelectedRx(rx)}
-                      className="rounded-lg border border-zinc-300 px-3 py-1 text-xs font-medium dark:border-zinc-700"
+                      className="rounded-lg border border-light-outline px-3 py-1.5 text-xs font-semibold hover:bg-light-surface-muted dark:border-dark-outline dark:hover:bg-dark-surface-muted"
                     >
                       Print PDF
                     </button>
                   </div>
                 ))
               ) : (
-                <p className="py-4 text-xs text-zinc-500">No prescriptions issued yet.</p>
+                <p className="py-4 text-xs text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                  No prescriptions issued yet.
+                </p>
               )}
             </div>
           </section>
 
-          <section className="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
+          <section className="rounded-xl border border-light-outline bg-light-surface-card p-6 dark:border-dark-outline dark:bg-dark-surface-card">
             <div className="flex items-center gap-2">
-              <Award className="h-4 w-4 text-teal-600 dark:text-teal-400" />
-              <h2 className="font-semibold">Medical Certificates</h2>
+              <Award className="h-4 w-4 text-light-on-primary-container dark:text-dark-primary" />
+              <h2 className="font-title text-base font-semibold">Medical Certificates</h2>
             </div>
-            <div className="mt-3 divide-y divide-zinc-100 text-sm dark:divide-zinc-800">
+            <div className="mt-3 divide-y divide-light-outline text-sm dark:divide-dark-outline">
               {care?.certificates?.length ? (
                 care.certificates.map((cert) => (
                   <div key={cert.id} className="flex items-center justify-between py-2.5">
                     <div>
-                      <p className="font-medium">{cert.certificateCode}</p>
-                      <p className="text-xs text-zinc-500">
+                      <p className="font-mono font-medium">{cert.certificateCode}</p>
+                      <p className="text-xs text-light-on-surface-muted dark:text-dark-on-surface-muted">
                         {cert.restDays} day(s) • {cert.doctor.fullName}
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => setSelectedCert(cert)}
-                      className="rounded-lg border border-zinc-300 px-3 py-1 text-xs font-medium dark:border-zinc-700"
+                      className="rounded-lg border border-light-outline px-3 py-1.5 text-xs font-semibold hover:bg-light-surface-muted dark:border-dark-outline dark:hover:bg-dark-surface-muted"
                     >
                       Print PDF
                     </button>
                   </div>
                 ))
               ) : (
-                <p className="py-4 text-xs text-zinc-500">No medical certificates issued yet.</p>
+                <p className="py-4 text-xs text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                  No medical certificates issued yet.
+                </p>
               )}
             </div>
           </section>
         </div>
 
         {care?.reviewableAppointments?.length ? (
-          <section className="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
+          <section className="rounded-xl border border-light-outline bg-light-surface-card p-6 dark:border-dark-outline dark:bg-dark-surface-card">
             <div className="flex items-center gap-2">
-              <Star className="h-4 w-4 text-amber-500" />
-              <h2 className="font-semibold">Leave Verified Visit Feedback</h2>
+              <Star className="h-4 w-4 text-amber" />
+              <h2 className="font-title text-base font-semibold">Leave Verified Visit Feedback</h2>
             </div>
             <div className="mt-3 space-y-3">
               {care.reviewableAppointments.map((appt) => (
                 <div
                   key={appt.id}
-                  className="grid gap-2 rounded-lg border border-zinc-200 p-3 text-xs sm:grid-cols-[1fr_110px_2fr_auto] dark:border-zinc-800"
+                  className="grid gap-2 rounded-lg border border-light-outline bg-light-surface p-3 text-xs sm:grid-cols-[1fr_110px_2fr_auto] dark:border-dark-outline dark:bg-dark-surface"
                 >
-                  <span className="self-center font-medium">{appt.doctor.fullName}</span>
+                  <span className="self-center font-semibold">{appt.doctor.fullName}</span>
                   <select
                     value={ratings[appt.id] || 5}
                     onChange={(e) =>
                       setRatings((p) => ({ ...p, [appt.id]: Number(e.target.value) }))
                     }
-                    className="rounded border border-zinc-300 bg-white px-2 py-1.5 dark:border-zinc-700 dark:bg-zinc-950"
+                    className="rounded-lg border border-light-outline bg-light-surface-card px-2 py-1.5 dark:border-dark-outline dark:bg-dark-surface-card"
                   >
                     {[5, 4, 3, 2, 1].map((r) => (
                       <option key={r} value={r}>
@@ -240,12 +251,12 @@ export function PatientCarePage() {
                     placeholder="Share your visit experience..."
                     value={comments[appt.id] || ''}
                     onChange={(e) => setComments((p) => ({ ...p, [appt.id]: e.target.value }))}
-                    className="rounded border border-zinc-300 bg-white px-2.5 py-1.5 dark:border-zinc-700 dark:bg-zinc-950"
+                    className="rounded-lg border border-light-outline bg-light-surface-card px-2.5 py-1.5 dark:border-dark-outline dark:bg-dark-surface-card"
                   />
                   <button
                     type="button"
                     onClick={() => submitReviewMutation.mutate(appt.id)}
-                    className="rounded bg-teal-600 px-3 py-1.5 font-medium text-white dark:bg-teal-500 dark:text-zinc-950"
+                    className="rounded-lg bg-light-primary px-3.5 py-1.5 font-semibold text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary"
                   >
                     Submit
                   </button>

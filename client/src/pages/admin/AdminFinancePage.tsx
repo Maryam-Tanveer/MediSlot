@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Banknote, RefreshCcw, ScrollText, Wallet } from 'lucide-react';
+import { Banknote, CheckCircle2, RefreshCcw, ScrollText, Wallet } from 'lucide-react';
 import { useState } from 'react';
 import { AppShell } from '../../components/AppShell';
 import { api, getApiErrorMessage } from '../../lib/api';
@@ -64,8 +64,8 @@ interface AuditItem {
 
 export function AdminFinancePage() {
   const queryClient = useQueryClient();
-  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
-  const [month, setMonth] = useState(new Date().toISOString().slice(0, 7));
+  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [month, setMonth] = useState(() => new Date().toISOString().slice(0, 7));
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -128,53 +128,66 @@ export function AdminFinancePage() {
     <AppShell title="Finance, Payouts & Audit" navItems={adminNavItems}>
       <div className="space-y-6">
         {notice && (
-          <div className="rounded-lg border border-teal-200 bg-teal-50 px-4 py-2 text-sm text-teal-800 dark:border-teal-900 dark:bg-teal-950/40 dark:text-teal-300">
-            {notice}
+          <div className="flex items-center gap-2 rounded-lg border border-light-emerald/30 bg-light-emerald-container px-4 py-2.5 text-sm font-medium text-light-on-emerald-container dark:border-dark-emerald/30 dark:bg-dark-emerald-container dark:text-dark-on-emerald-container">
+            <CheckCircle2 className="h-4 w-4 shrink-0" />
+            <span>{notice}</span>
           </div>
         )}
         {error && (
-          <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-2 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
+          <div className="rounded-lg border border-light-rose/30 bg-light-rose-container px-4 py-2.5 text-sm font-medium text-light-on-rose-container dark:border-dark-rose/30 dark:bg-dark-rose-container dark:text-dark-on-rose-container">
             {error}
           </div>
         )}
 
-        <section className="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <Banknote className="h-5 w-5 text-teal-600 dark:text-teal-400" />
-              <h1 className="text-lg font-semibold">Daily Cash vs Online Reconciliation</h1>
+        <section className="rounded-xl border border-light-outline bg-light-surface-card p-6 dark:border-dark-outline dark:bg-dark-surface-card">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-light-outline pb-4 dark:border-dark-outline">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-light-primary-container text-light-on-primary-container dark:bg-dark-primary-container dark:text-dark-on-primary-container">
+                <Banknote className="h-4 w-4" />
+              </div>
+              <h1 className="font-headline text-lg font-normal text-light-on-surface dark:text-dark-on-surface">
+                Daily Cash vs Online Reconciliation
+              </h1>
             </div>
             <input
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm dark:border-zinc-700 dark:bg-zinc-950"
+              className="rounded-lg border border-light-outline bg-light-surface px-3 py-1.5 font-mono text-sm text-light-on-surface outline-none focus:border-light-primary dark:border-dark-outline dark:bg-dark-surface dark:text-dark-on-surface"
             />
           </div>
 
           {recon && (
             <div className="mt-4 grid gap-3 sm:grid-cols-4">
-              <div className="rounded-lg bg-zinc-50 p-4 dark:bg-zinc-950">
-                <p className="text-xs text-zinc-500">Counter Cash Collected</p>
-                <p className="mt-1 text-lg font-semibold">
+              <div className="rounded-xl border border-light-outline bg-light-surface p-4 dark:border-dark-outline dark:bg-dark-surface">
+                <p className="text-xs font-medium text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                  Counter Cash Collected
+                </p>
+                <p className="mt-1.5 font-mono text-xl font-semibold tabular-nums text-light-on-surface dark:text-dark-on-surface">
                   {formatCurrency(recon.summary.cashCollected)}
                 </p>
               </div>
-              <div className="rounded-lg bg-zinc-50 p-4 dark:bg-zinc-950">
-                <p className="text-xs text-zinc-500">Stripe Online Collected</p>
-                <p className="mt-1 text-lg font-semibold">
+              <div className="rounded-xl border border-light-outline bg-light-surface p-4 dark:border-dark-outline dark:bg-dark-surface">
+                <p className="text-xs font-medium text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                  Stripe Online Collected
+                </p>
+                <p className="mt-1.5 font-mono text-xl font-semibold tabular-nums text-light-on-surface dark:text-dark-on-surface">
                   {formatCurrency(recon.summary.onlineCollected)}
                 </p>
               </div>
-              <div className="rounded-lg bg-teal-50/70 p-4 dark:bg-teal-950/30">
-                <p className="text-xs text-teal-700 dark:text-teal-300">Total Collected</p>
-                <p className="mt-1 text-lg font-semibold text-teal-800 dark:text-teal-200">
+              <div className="rounded-xl border border-light-primary/30 bg-light-primary-container p-4 dark:border-dark-primary/30 dark:bg-dark-primary-container">
+                <p className="text-xs font-semibold text-light-on-primary-container dark:text-dark-on-primary-container">
+                  Total Collected
+                </p>
+                <p className="mt-1.5 font-mono text-xl font-semibold tabular-nums text-light-primary dark:text-dark-primary">
                   {formatCurrency(recon.summary.totalCollected)}
                 </p>
               </div>
-              <div className="rounded-lg bg-zinc-50 p-4 dark:bg-zinc-950">
-                <p className="text-xs text-zinc-500">Pending Unpaid / Refunded</p>
-                <p className="mt-1 text-sm font-medium">
+              <div className="rounded-xl border border-light-outline bg-light-surface p-4 dark:border-dark-outline dark:bg-dark-surface">
+                <p className="text-xs font-medium text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                  Pending Unpaid / Refunded
+                </p>
+                <p className="mt-1.5 font-mono text-sm font-medium tabular-nums text-light-on-surface dark:text-dark-on-surface">
                   {formatCurrency(recon.summary.unpaidPending)} unpaid •{' '}
                   {formatCurrency(recon.summary.refundedTotal)} refunded
                 </p>
@@ -183,23 +196,34 @@ export function AdminFinancePage() {
           )}
         </section>
 
-        <section className="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
-          <div className="flex items-center gap-2">
-            <RefreshCcw className="h-4 w-4 text-teal-600 dark:text-teal-400" />
-            <h2 className="font-semibold">Cancellation Refund Requests</h2>
+        <section className="rounded-xl border border-light-outline bg-light-surface-card p-6 dark:border-dark-outline dark:bg-dark-surface-card">
+          <div className="flex items-center gap-2.5 border-b border-light-outline pb-4 dark:border-dark-outline">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-light-amber-container text-light-on-amber-container dark:bg-dark-amber-container dark:text-dark-on-amber-container">
+              <RefreshCcw className="h-4 w-4" />
+            </div>
+            <h2 className="font-headline text-lg font-normal text-light-on-surface dark:text-dark-on-surface">
+              Cancellation Refund Requests
+            </h2>
           </div>
-          <div className="mt-3 divide-y divide-zinc-100 text-sm dark:divide-zinc-800">
+          <div className="mt-3 divide-y divide-light-outline text-sm dark:divide-dark-outline">
             {refunds?.length ? (
               refunds.map((r) => (
-                <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
+                <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 py-3.5">
                   <div>
-                    <span className="font-mono text-xs text-zinc-500">
+                    <span className="font-mono text-xs text-light-on-surface-muted dark:text-dark-on-surface-muted">
                       {r.appointment.bookingCode}
                     </span>{' '}
-                    — <strong>{r.appointment.patient.user.fullName}</strong> (
-                    {formatCurrency(r.amount)})
+                    —{' '}
+                    <strong className="text-light-on-surface dark:text-dark-on-surface">
+                      {r.appointment.patient.user.fullName}
+                    </strong>{' '}
+                    <span className="font-mono text-xs font-semibold text-light-primary dark:text-dark-primary">
+                      ({formatCurrency(r.amount)})
+                    </span>
                     {r.refundReason && (
-                      <p className="text-xs text-zinc-500">{r.refundReason}</p>
+                      <p className="mt-0.5 text-xs text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                        {r.refundReason}
+                      </p>
                     )}
                   </div>
                   {r.status === 'REFUND_PENDING' ? (
@@ -207,103 +231,124 @@ export function AdminFinancePage() {
                       type="button"
                       disabled={processRefundMutation.isPending}
                       onClick={() => processRefundMutation.mutate(r.id)}
-                      className="rounded-lg bg-teal-600 px-3 py-1.5 text-xs font-medium text-white dark:bg-teal-500 dark:text-zinc-950"
+                      className="rounded-lg bg-light-primary px-3.5 py-2 text-xs font-semibold text-light-on-primary transition-colors hover:opacity-90 disabled:opacity-50 dark:bg-dark-primary dark:text-dark-on-primary"
                     >
                       Approve &amp; Refund via Stripe
                     </button>
                   ) : (
-                    <span className="rounded bg-zinc-100 px-2 py-0.5 text-xs dark:bg-zinc-800">
+                    <span className="rounded bg-light-emerald-container px-2.5 py-0.5 font-mono text-xs font-medium text-light-on-emerald-container dark:bg-dark-emerald-container dark:text-dark-on-emerald-container">
                       {r.status}
                     </span>
                   )}
                 </div>
               ))
             ) : (
-              <p className="py-4 text-xs text-zinc-500">No pending or processed refunds.</p>
+              <p className="py-5 text-xs text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                No pending or processed refunds.
+              </p>
             )}
           </div>
         </section>
 
-        <section className="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <Wallet className="h-4 w-4 text-teal-600 dark:text-teal-400" />
-              <h2 className="font-semibold">Doctor Monthly Fee-Split Payouts</h2>
+        <section className="rounded-xl border border-light-outline bg-light-surface-card p-6 dark:border-dark-outline dark:bg-dark-surface-card">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-light-outline pb-4 dark:border-dark-outline">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-light-primary-container text-light-on-primary-container dark:bg-dark-primary-container dark:text-dark-on-primary-container">
+                <Wallet className="h-4 w-4" />
+              </div>
+              <h2 className="font-headline text-lg font-normal text-light-on-surface dark:text-dark-on-surface">
+                Doctor Monthly Fee-Split Payouts
+              </h2>
             </div>
             <div className="flex items-center gap-2">
               <input
                 type="month"
                 value={month}
                 onChange={(e) => setMonth(e.target.value)}
-                className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs dark:border-zinc-700 dark:bg-zinc-950"
+                className="rounded-lg border border-light-outline bg-light-surface px-3 py-1.5 font-mono text-xs text-light-on-surface outline-none focus:border-light-primary dark:border-dark-outline dark:bg-dark-surface dark:text-dark-on-surface"
               />
               <button
                 type="button"
                 onClick={() => generatePayoutsMutation.mutate()}
-                className="rounded-lg bg-teal-600 px-3 py-1.5 text-xs font-medium text-white dark:bg-teal-500 dark:text-zinc-950"
+                className="rounded-lg bg-light-primary px-4 py-1.5 text-xs font-semibold text-light-on-primary transition-colors hover:opacity-90 dark:bg-dark-primary dark:text-dark-on-primary"
               >
                 Calculate Payouts
               </button>
             </div>
           </div>
 
-          <div className="mt-4 divide-y divide-zinc-100 text-sm dark:divide-zinc-800">
+          <div className="mt-4 divide-y divide-light-outline text-sm dark:divide-dark-outline">
             {payouts?.length ? (
               payouts.map((p) => (
-                <div key={p.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
+                <div key={p.id} className="flex flex-wrap items-center justify-between gap-2 py-3.5">
                   <div>
-                    <p className="font-medium">
-                      {p.doctor.fullName} ({p.doctor.department.name})
+                    <p className="font-semibold text-light-on-surface dark:text-dark-on-surface">
+                      {p.doctor.fullName}{' '}
+                      <span className="font-normal text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                        ({p.doctor.department.name})
+                      </span>
                     </p>
-                    <p className="text-xs text-zinc-500">
+                    <p className="mt-0.5 font-mono text-xs text-light-on-surface-muted dark:text-dark-on-surface-muted">
                       {p.totalAppointments} paid visits • Gross {formatCurrency(p.grossAmount)} •{' '}
                       Doctor ({p.doctorSharePercent}%):{' '}
-                      <strong>{formatCurrency(p.doctorAmount)}</strong> | Hospital:{' '}
-                      {formatCurrency(p.hospitalAmount)}
+                      <strong className="text-light-on-surface dark:text-dark-on-surface">
+                        {formatCurrency(p.doctorAmount)}
+                      </strong>{' '}
+                      | Hospital: {formatCurrency(p.hospitalAmount)}
                     </p>
                   </div>
                   {p.status === 'PENDING' ? (
                     <button
                       type="button"
                       onClick={() => settlePayoutMutation.mutate(p.id)}
-                      className="rounded-lg border border-teal-600 px-3 py-1 text-xs font-medium text-teal-700 dark:text-teal-300"
+                      className="rounded-lg border border-light-primary bg-light-primary-container px-3.5 py-1.5 text-xs font-semibold text-light-on-primary-container hover:opacity-90 dark:border-dark-primary dark:bg-dark-primary-container dark:text-dark-on-primary-container"
                     >
                       Mark Settled
                     </button>
                   ) : (
-                    <span className="rounded bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+                    <span className="rounded bg-light-emerald-container px-2.5 py-1 font-mono text-xs font-medium text-light-on-emerald-container dark:bg-dark-emerald-container dark:text-dark-on-emerald-container">
                       SETTLED
                     </span>
                   )}
                 </div>
               ))
             ) : (
-              <p className="py-4 text-xs text-zinc-500">
+              <p className="py-5 text-xs text-light-on-surface-muted dark:text-dark-on-surface-muted">
                 Click &ldquo;Calculate Payouts&rdquo; to compute monthly shares.
               </p>
             )}
           </div>
         </section>
 
-        <section className="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
-          <div className="flex items-center gap-2">
-            <ScrollText className="h-4 w-4 text-teal-600 dark:text-teal-400" />
-            <h2 className="font-semibold">Security &amp; Operations Audit Log</h2>
+        <section className="rounded-xl border border-light-outline bg-light-surface-card p-6 dark:border-dark-outline dark:bg-dark-surface-card">
+          <div className="flex items-center gap-2.5 border-b border-light-outline pb-4 dark:border-dark-outline">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-light-surface-muted text-light-on-surface dark:bg-dark-surface-muted dark:text-dark-on-surface">
+              <ScrollText className="h-4 w-4" />
+            </div>
+            <h2 className="font-headline text-lg font-normal text-light-on-surface dark:text-dark-on-surface">
+              Security &amp; Operations Audit Log
+            </h2>
           </div>
-          <div className="mt-3 divide-y divide-zinc-100 text-xs dark:divide-zinc-800">
+          <div className="mt-3 divide-y divide-light-outline text-xs dark:divide-dark-outline">
             {auditLogs?.length ? (
               auditLogs.slice(0, 15).map((log) => (
-                <div key={log.id} className="flex items-center justify-between py-2">
+                <div key={log.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
                   <div>
-                    <span className="font-semibold">{log.action}</span> on{' '}
-                    <span className="text-zinc-500">{log.entityType}</span> by{' '}
-                    <span>{log.actor.fullName}</span>
+                    <span className="font-mono font-semibold text-light-primary dark:text-dark-primary">
+                      {log.action}
+                    </span>{' '}
+                    on <span className="font-mono text-light-on-surface-muted dark:text-dark-on-surface-muted">{log.entityType}</span>{' '}
+                    by <span className="font-medium text-light-on-surface dark:text-dark-on-surface">{log.actor.fullName}</span>
                   </div>
-                  <span className="text-zinc-400">{new Date(log.createdAt).toLocaleString()}</span>
+                  <span className="font-mono text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                    {new Date(log.createdAt).toLocaleString()}
+                  </span>
                 </div>
               ))
             ) : (
-              <p className="py-4 text-zinc-500">No audit entries yet.</p>
+              <p className="py-5 text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                No audit entries yet.
+              </p>
             )}
           </div>
         </section>

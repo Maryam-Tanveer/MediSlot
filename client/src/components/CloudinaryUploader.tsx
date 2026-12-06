@@ -82,15 +82,15 @@ export function CloudinaryUploader({
 
   return (
     <div className="space-y-1.5">
-      <label className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-zinc-300 bg-zinc-50 px-4 py-3 text-sm font-medium text-zinc-700 transition hover:border-teal-500 hover:bg-teal-50/40 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-teal-500 dark:hover:bg-teal-950/30">
+      <label className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-light-outline bg-light-surface px-4 py-3 text-xs font-semibold text-light-on-surface transition-colors duration-120 hover:border-light-primary hover:bg-light-primary-container/50 dark:border-dark-outline dark:bg-dark-surface dark:text-dark-on-surface dark:hover:border-dark-primary dark:hover:bg-dark-primary-container/40">
         {isUploading ? (
           <>
-            <Loader2 className="h-4 w-4 animate-spin text-teal-600" />
+            <Loader2 className="h-4 w-4 animate-spin text-light-primary dark:text-dark-primary" />
             <span>Uploading securely...</span>
           </>
         ) : (
           <>
-            <Upload className="h-4 w-4 text-teal-600" />
+            <Upload className="h-4 w-4 text-light-on-primary-container dark:text-dark-primary" />
             <span>{label}</span>
           </>
         )}
@@ -102,7 +102,11 @@ export function CloudinaryUploader({
           className="hidden"
         />
       </label>
-      {error && <p className="text-xs text-rose-600 dark:text-rose-400">{error}</p>}
+      {error && (
+        <p className="text-xs text-light-on-rose-container dark:text-dark-on-rose-container">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ExternalLink, FileCheck2, Loader2 } from 'lucide-react';
+import { CheckCircle2, ExternalLink, FileCheck2, Loader2, ShieldAlert } from 'lucide-react';
 import { useState } from 'react';
 import { AppShell } from '../../components/AppShell';
 import { api, getApiErrorMessage } from '../../lib/api';
@@ -115,93 +115,118 @@ export function AdminApplicationsPage() {
 
   return (
     <AppShell title="Doctor Hiring & Verification" navItems={adminNavItems}>
-      <div className="grid gap-6 lg:grid-cols-[340px_1fr]">
-        <section className="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
-          <div className="flex items-center gap-2 pb-3">
-            <FileCheck2 className="h-4 w-4 text-teal-600 dark:text-teal-400" />
-            <h1 className="font-semibold">Doctor Applications</h1>
+      <div className="grid gap-6 lg:grid-cols-12">
+        <section className="rounded-xl border border-light-outline bg-light-surface-card p-5 lg:col-span-4 dark:border-dark-outline dark:bg-dark-surface-card">
+          <div className="flex items-center gap-2.5 border-b border-light-outline pb-3 dark:border-dark-outline">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-light-primary-container text-light-on-primary-container dark:bg-dark-primary-container dark:text-dark-on-primary-container">
+              <FileCheck2 className="h-4 w-4" />
+            </div>
+            <h1 className="font-headline text-base font-normal text-light-on-surface dark:text-dark-on-surface">
+              Doctor Applications
+            </h1>
           </div>
 
           {isLoading ? (
-            <p className="py-6 text-sm text-zinc-500">Loading applications...</p>
+            <p className="py-6 text-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">
+              Loading applications...
+            </p>
           ) : apps?.length ? (
-            <div className="space-y-2">
-              {apps.map((app) => (
-                <button
-                  key={app.id}
-                  type="button"
-                  onClick={() => {
-                    setSelectedId(app.id);
-                    setFeedback(null);
-                    setError(null);
-                  }}
-                  className={`w-full rounded-lg border p-3 text-left text-sm transition ${
-                    selectedId === app.id
-                      ? 'border-teal-600 bg-teal-50/50 dark:border-teal-500 dark:bg-teal-950/30'
-                      : 'border-zinc-200 hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-950'
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-medium">{app.fullName}</span>
-                    <span className="rounded bg-zinc-100 px-1.5 py-0.5 text-[10px] font-semibold dark:bg-zinc-800">
-                      {app.status}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-xs text-zinc-500">
-                    {app.department.name} • {app.licenseNumber}
-                  </p>
-                </button>
-              ))}
+            <div className="mt-4 space-y-2.5">
+              {apps.map((app) => {
+                const statusTone =
+                  app.status === 'APPROVED'
+                    ? 'bg-light-emerald-container text-light-on-emerald-container dark:bg-dark-emerald-container dark:text-dark-on-emerald-container'
+                    : app.status === 'REJECTED'
+                      ? 'bg-light-rose-container text-light-on-rose-container dark:bg-dark-rose-container dark:text-dark-on-rose-container'
+                      : 'bg-light-amber-container text-light-on-amber-container dark:bg-dark-amber-container dark:text-dark-on-amber-container';
+                return (
+                  <button
+                    key={app.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedId(app.id);
+                      setFeedback(null);
+                      setError(null);
+                    }}
+                    className={`w-full rounded-lg border p-3.5 text-left text-sm transition-colors ${
+                      selectedId === app.id
+                        ? 'border-light-primary bg-light-primary-container/40 dark:border-dark-primary dark:bg-dark-primary-container/30'
+                        : 'border-light-outline bg-light-surface hover:border-light-primary/50 dark:border-dark-outline dark:bg-dark-surface'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-light-on-surface dark:text-dark-on-surface">
+                        {app.fullName}
+                      </span>
+                      <span className={`rounded px-2 py-0.5 font-mono text-[10px] font-medium ${statusTone}`}>
+                        {app.status}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                      {app.department.name} • <span className="font-mono">{app.licenseNumber}</span>
+                    </p>
+                  </button>
+                );
+              })}
             </div>
           ) : (
-            <p className="py-6 text-sm text-zinc-500">No applications yet.</p>
+            <p className="py-8 text-center text-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">
+              No applications yet.
+            </p>
           )}
         </section>
 
-        <section className="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
+        <section className="rounded-xl border border-light-outline bg-light-surface-card p-6 lg:col-span-8 dark:border-dark-outline dark:bg-dark-surface-card">
           {!selectedId ? (
-            <p className="py-12 text-center text-sm text-zinc-500">
-              Select a doctor application on the left to review private credentials and verify.
+            <p className="py-16 text-center text-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">
+              Select a doctor application on the left to inspect private credentials and verify.
             </p>
           ) : loadingDetail || !detail ? (
-            <p className="py-12 text-center text-sm text-zinc-500">Loading application details...</p>
+            <p className="py-16 text-center text-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">
+              Loading application details...
+            </p>
           ) : (
             <div className="space-y-6">
               {feedback && (
-                <div className="rounded-lg border border-teal-200 bg-teal-50 px-3.5 py-2 text-sm text-teal-800 dark:border-teal-900 dark:bg-teal-950/40 dark:text-teal-300">
-                  {feedback}
+                <div className="flex items-center gap-2 rounded-lg border border-light-emerald/30 bg-light-emerald-container px-4 py-2.5 text-sm font-medium text-light-on-emerald-container dark:border-dark-emerald/30 dark:bg-dark-emerald-container dark:text-dark-on-emerald-container">
+                  <CheckCircle2 className="h-4 w-4 shrink-0" />
+                  <span>{feedback}</span>
                 </div>
               )}
               {error && (
-                <div className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
+                <div className="rounded-lg border border-light-rose/30 bg-light-rose-container px-4 py-2.5 text-sm font-medium text-light-on-rose-container dark:border-dark-rose/30 dark:bg-dark-rose-container dark:text-dark-on-rose-container">
                   {error}
                 </div>
               )}
 
-              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-zinc-200 pb-4 dark:border-zinc-800">
+              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-light-outline pb-4 dark:border-dark-outline">
                 <div>
-                  <h2 className="text-xl font-semibold">{detail.application.fullName}</h2>
-                  <p className="text-sm text-zinc-600 dark:text-zinc-400">
+                  <h2 className="font-headline text-xl font-normal text-light-on-surface dark:text-dark-on-surface">
+                    {detail.application.fullName}
+                  </h2>
+                  <p className="mt-1 text-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">
                     {detail.application.department.name} • {detail.application.user.email} •{' '}
                     {detail.application.phone}
                   </p>
-                  <p className="mt-1 text-xs text-zinc-500">
+                  <p className="mt-1 font-mono text-xs text-light-on-surface-muted dark:text-dark-on-surface-muted">
                     CNIC: {detail.application.cnic} • License: {detail.application.licenseNumber} •{' '}
                     Expected Fee: {formatCurrency(detail.application.expectedFee)}
                   </p>
                 </div>
-                <span className="rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-700 dark:bg-teal-950/60 dark:text-teal-300">
+                <span className="rounded-full bg-light-primary-container px-3 py-1 font-mono text-xs font-medium text-light-on-primary-container dark:bg-dark-primary-container dark:text-dark-on-primary-container">
                   {detail.application.status}
                 </span>
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <h3 className="text-sm font-semibold">Degrees &amp; Experience</h3>
-                  <ul className="mt-2 space-y-1 text-xs text-zinc-600 dark:text-zinc-400">
+                <div className="rounded-xl border border-light-outline bg-light-surface p-4 dark:border-dark-outline dark:bg-dark-surface">
+                  <h3 className="text-xs font-semibold text-light-on-surface dark:text-dark-on-surface">
+                    Degrees &amp; Experience
+                  </h3>
+                  <ul className="mt-2 space-y-1 text-xs text-light-on-surface-muted dark:text-dark-on-surface-muted">
                     {detail.application.degrees.map((d, i) => (
                       <li key={i}>
-                        • {d.title} — {d.institution} ({d.year})
+                        • <span className="font-medium text-light-on-surface dark:text-dark-on-surface">{d.title}</span> — {d.institution} ({d.year})
                       </li>
                     ))}
                     {detail.application.previousHospitals.map((h, i) => (
@@ -212,9 +237,11 @@ export function AdminApplicationsPage() {
                   </ul>
                 </div>
 
-                <div>
-                  <h3 className="text-sm font-semibold">Preferred OPD Shifts</h3>
-                  <ul className="mt-2 space-y-1 text-xs text-zinc-600 dark:text-zinc-400">
+                <div className="rounded-xl border border-light-outline bg-light-surface p-4 dark:border-dark-outline dark:bg-dark-surface">
+                  <h3 className="text-xs font-semibold text-light-on-surface dark:text-dark-on-surface">
+                    Preferred OPD Shifts
+                  </h3>
+                  <ul className="mt-2 space-y-1 font-mono text-xs text-light-on-surface-muted dark:text-dark-on-surface-muted">
                     {detail.application.preferredSchedule.map((s, i) => (
                       <li key={i}>
                         • {WEEKDAY_NAMES[s.dayOfWeek]} ({s.label}): {s.startTime} – {s.endTime}
@@ -224,8 +251,13 @@ export function AdminApplicationsPage() {
                 </div>
               </div>
 
-              <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-950">
-                <h3 className="text-sm font-semibold">Private Verification Documents (Admin Only)</h3>
+              <div className="rounded-xl border border-light-outline bg-light-surface p-4 dark:border-dark-outline dark:bg-dark-surface">
+                <div className="flex items-center gap-2">
+                  <ShieldAlert className="h-4 w-4 text-light-amber dark:text-dark-amber" />
+                  <h3 className="text-xs font-semibold text-light-on-surface dark:text-dark-on-surface">
+                    Private Verification Documents (Admin Only — Hidden From Patients)
+                  </h3>
+                </div>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {detail.privateDocuments.degreeDocs.map((doc, idx) => (
                     <a
@@ -233,7 +265,7 @@ export function AdminApplicationsPage() {
                       href={doc.signedUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-light-outline bg-light-surface-card px-3 py-1.5 text-xs font-medium text-light-on-surface transition-colors hover:border-light-primary hover:text-light-primary dark:border-dark-outline dark:bg-dark-surface-card dark:text-dark-on-surface dark:hover:border-dark-primary dark:hover:text-dark-primary"
                     >
                       <span>Degree: {doc.label}</span>
                       <ExternalLink className="h-3 w-3" />
@@ -243,7 +275,7 @@ export function AdminApplicationsPage() {
                     href={detail.privateDocuments.licenseDocUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-light-outline bg-light-surface-card px-3 py-1.5 text-xs font-medium text-light-on-surface transition-colors hover:border-light-primary hover:text-light-primary dark:border-dark-outline dark:bg-dark-surface-card dark:text-dark-on-surface dark:hover:border-dark-primary dark:hover:text-dark-primary"
                   >
                     <span>Medical License</span>
                     <ExternalLink className="h-3 w-3" />
@@ -252,7 +284,7 @@ export function AdminApplicationsPage() {
                     href={detail.privateDocuments.cnicFrontUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-light-outline bg-light-surface-card px-3 py-1.5 text-xs font-medium text-light-on-surface transition-colors hover:border-light-primary hover:text-light-primary dark:border-dark-outline dark:bg-dark-surface-card dark:text-dark-on-surface dark:hover:border-dark-primary dark:hover:text-dark-primary"
                   >
                     <span>CNIC Front</span>
                     <ExternalLink className="h-3 w-3" />
@@ -261,7 +293,7 @@ export function AdminApplicationsPage() {
                     href={detail.privateDocuments.cnicBackUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-light-outline bg-light-surface-card px-3 py-1.5 text-xs font-medium text-light-on-surface transition-colors hover:border-light-primary hover:text-light-primary dark:border-dark-outline dark:bg-dark-surface-card dark:text-dark-on-surface dark:hover:border-dark-primary dark:hover:text-dark-primary"
                   >
                     <span>CNIC Back</span>
                     <ExternalLink className="h-3 w-3" />
@@ -272,7 +304,7 @@ export function AdminApplicationsPage() {
                       href={doc.signedUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-light-outline bg-light-surface-card px-3 py-1.5 text-xs font-medium text-light-on-surface transition-colors hover:border-light-primary hover:text-light-primary dark:border-dark-outline dark:bg-dark-surface-card dark:text-dark-on-surface dark:hover:border-dark-primary dark:hover:text-dark-primary"
                     >
                       <span>Exp: {doc.label}</span>
                       <ExternalLink className="h-3 w-3" />
@@ -282,12 +314,12 @@ export function AdminApplicationsPage() {
               </div>
 
               {detail.application.status !== 'APPROVED' && (
-                <div className="space-y-4 border-t border-zinc-200 pt-4 dark:border-zinc-800">
+                <div className="space-y-4 border-t border-light-outline pt-5 dark:border-dark-outline">
                   <div className="flex flex-wrap gap-2">
                     <button
                       type="button"
                       onClick={() => reviewMutation.mutate({ status: 'DOCUMENT_REVIEW' })}
-                      className="rounded-lg border border-zinc-300 px-3 py-1.5 text-xs font-medium dark:border-zinc-700"
+                      className="rounded-lg border border-light-outline bg-light-surface px-3.5 py-2 text-xs font-semibold text-light-on-surface transition-colors hover:border-light-primary dark:border-dark-outline dark:bg-dark-surface dark:text-dark-on-surface"
                     >
                       Mark Under Document Review
                     </button>
@@ -298,7 +330,7 @@ export function AdminApplicationsPage() {
                       placeholder="Specify which document needs re-upload..."
                       value={changesNote}
                       onChange={(e) => setChangesNote(e.target.value)}
-                      className="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs dark:border-zinc-700 dark:bg-zinc-950"
+                      className="rounded-lg border border-light-outline bg-light-surface px-3.5 py-2 text-xs text-light-on-surface outline-none focus:border-light-primary dark:border-dark-outline dark:bg-dark-surface dark:text-dark-on-surface"
                     />
                     <button
                       type="button"
@@ -308,7 +340,7 @@ export function AdminApplicationsPage() {
                           changesRequestedNote: changesNote,
                         })
                       }
-                      className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300"
+                      className="rounded-lg border border-light-amber/40 bg-light-amber-container px-4 py-2 text-xs font-semibold text-light-on-amber-container hover:opacity-90 dark:border-dark-amber/40 dark:bg-dark-amber-container dark:text-dark-on-amber-container"
                     >
                       Request Changes
                     </button>
@@ -319,13 +351,13 @@ export function AdminApplicationsPage() {
                       type="datetime-local"
                       value={interviewDate}
                       onChange={(e) => setInterviewDate(e.target.value)}
-                      className="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs dark:border-zinc-700 dark:bg-zinc-950"
+                      className="rounded-lg border border-light-outline bg-light-surface px-3.5 py-2 font-mono text-xs text-light-on-surface outline-none focus:border-light-primary dark:border-dark-outline dark:bg-dark-surface dark:text-dark-on-surface"
                     />
                     <input
                       placeholder="Interview room / instructions"
                       value={interviewNotes}
                       onChange={(e) => setInterviewNotes(e.target.value)}
-                      className="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs dark:border-zinc-700 dark:bg-zinc-950"
+                      className="rounded-lg border border-light-outline bg-light-surface px-3.5 py-2 text-xs text-light-on-surface outline-none focus:border-light-primary dark:border-dark-outline dark:bg-dark-surface dark:text-dark-on-surface"
                     />
                     <button
                       type="button"
@@ -336,38 +368,40 @@ export function AdminApplicationsPage() {
                           interviewNotes,
                         })
                       }
-                      className="rounded-lg border border-teal-300 bg-teal-50 px-3 py-2 text-xs font-medium text-teal-800 dark:border-teal-800 dark:bg-teal-950/40 dark:text-teal-300"
+                      className="rounded-lg border border-light-primary/30 bg-light-primary-container px-4 py-2 text-xs font-semibold text-light-on-primary-container hover:opacity-90 dark:border-dark-primary/30 dark:bg-dark-primary-container dark:text-dark-on-primary-container"
                     >
                       Schedule Interview
                     </button>
                   </div>
 
-                  <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 space-y-3 dark:border-emerald-900 dark:bg-emerald-950/20">
-                    <h3 className="text-sm font-semibold">Approve &amp; Hire Doctor</h3>
+                  <div className="space-y-4 rounded-xl border border-light-emerald/40 bg-light-emerald-container/40 p-5 dark:border-dark-emerald/40 dark:bg-dark-emerald-container/30">
+                    <h3 className="font-headline text-base font-normal text-light-on-surface dark:text-dark-on-surface">
+                      Approve &amp; Hire Doctor
+                    </h3>
                     <div className="grid gap-3 sm:grid-cols-4">
                       <div>
-                        <label className="mb-1 block text-xs text-zinc-600 dark:text-zinc-400">
+                        <label className="mb-1 block text-xs font-medium text-light-on-surface-muted dark:text-dark-on-surface-muted">
                           Room / Cabin #
                         </label>
                         <input
                           value={roomNumber}
                           onChange={(e) => setRoomNumber(e.target.value)}
-                          className="w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-xs dark:border-zinc-700 dark:bg-zinc-950"
+                          className="w-full rounded-lg border border-light-outline bg-light-surface-card px-3 py-2 text-xs text-light-on-surface outline-none focus:border-light-primary dark:border-dark-outline dark:bg-dark-surface-card dark:text-dark-on-surface"
                         />
                       </div>
                       <div>
-                        <label className="mb-1 block text-xs text-zinc-600 dark:text-zinc-400">
+                        <label className="mb-1 block text-xs font-medium text-light-on-surface-muted dark:text-dark-on-surface-muted">
                           Final Fee
                         </label>
                         <input
                           type="number"
                           value={consultationFee}
                           onChange={(e) => setConsultationFee(Number(e.target.value))}
-                          className="w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-xs dark:border-zinc-700 dark:bg-zinc-950"
+                          className="w-full rounded-lg border border-light-outline bg-light-surface-card px-3 py-2 font-mono text-xs text-light-on-surface outline-none focus:border-light-primary dark:border-dark-outline dark:bg-dark-surface-card dark:text-dark-on-surface"
                         />
                       </div>
                       <div>
-                        <label className="mb-1 block text-xs text-zinc-600 dark:text-zinc-400">
+                        <label className="mb-1 block text-xs font-medium text-light-on-surface-muted dark:text-dark-on-surface-muted">
                           Doctor Share (%)
                         </label>
                         <input
@@ -376,11 +410,11 @@ export function AdminApplicationsPage() {
                           max={100}
                           value={feeSplitPercent}
                           onChange={(e) => setFeeSplitPercent(Number(e.target.value))}
-                          className="w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-xs dark:border-zinc-700 dark:bg-zinc-950"
+                          className="w-full rounded-lg border border-light-outline bg-light-surface-card px-3 py-2 font-mono text-xs text-light-on-surface outline-none focus:border-light-primary dark:border-dark-outline dark:bg-dark-surface-card dark:text-dark-on-surface"
                         />
                       </div>
                       <div>
-                        <label className="mb-1 block text-xs text-zinc-600 dark:text-zinc-400">
+                        <label className="mb-1 block text-xs font-medium text-light-on-surface-muted dark:text-dark-on-surface-muted">
                           Slot Gap (mins, hidden)
                         </label>
                         <input
@@ -389,24 +423,24 @@ export function AdminApplicationsPage() {
                           max={60}
                           value={slotIntervalMins}
                           onChange={(e) => setSlotIntervalMins(Number(e.target.value))}
-                          className="w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-xs dark:border-zinc-700 dark:bg-zinc-950"
+                          className="w-full rounded-lg border border-light-outline bg-light-surface-card px-3 py-2 font-mono text-xs text-light-on-surface outline-none focus:border-light-primary dark:border-dark-outline dark:bg-dark-surface-card dark:text-dark-on-surface"
                         />
                       </div>
                     </div>
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                       <div className="flex gap-2">
                         <input
                           placeholder="Rejection reason..."
                           value={rejectReason}
                           onChange={(e) => setRejectReason(e.target.value)}
-                          className="rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-xs dark:border-zinc-700 dark:bg-zinc-950"
+                          className="rounded-lg border border-light-outline bg-light-surface-card px-3 py-2 text-xs text-light-on-surface outline-none focus:border-light-primary dark:border-dark-outline dark:bg-dark-surface-card dark:text-dark-on-surface"
                         />
                         <button
                           type="button"
                           onClick={() =>
                             reviewMutation.mutate({ status: 'REJECTED', adminNotes: rejectReason })
                           }
-                          className="rounded-lg border border-rose-300 px-3 py-1.5 text-xs font-medium text-rose-700 dark:border-rose-800 dark:text-rose-300"
+                          className="rounded-lg border border-light-rose/40 bg-light-rose-container px-3.5 py-2 text-xs font-semibold text-light-on-rose-container hover:opacity-90 dark:border-dark-rose/40 dark:bg-dark-rose-container dark:text-dark-on-rose-container"
                         >
                           Reject
                         </button>
@@ -416,7 +450,7 @@ export function AdminApplicationsPage() {
                         type="button"
                         disabled={approveMutation.isPending}
                         onClick={() => approveMutation.mutate()}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 px-4 py-2 text-xs font-medium text-white hover:bg-teal-700 dark:bg-teal-500 dark:text-zinc-950"
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-light-primary px-5 py-2.5 text-xs font-semibold text-light-on-primary transition-colors hover:opacity-90 disabled:opacity-50 dark:bg-dark-primary dark:text-dark-on-primary"
                       >
                         {approveMutation.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                         <span>Approve &amp; Activate Doctor</span>
