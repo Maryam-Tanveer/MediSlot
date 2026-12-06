@@ -33,7 +33,7 @@ export function PhoneInput({
 
   const handleNumberChange = (rawDigits: string) => {
     const cleaned = rawDigits.replace(/[^\d]/g, '');
-    onChange(cleaned ? `${prefix} ${cleaned}` : '');
+    onChange(cleaned ? `${prefix} ${cleaned}` : `${prefix} `);
   };
 
   return (

@@ -28,10 +28,31 @@ const helmet =
   (helmetModule as unknown as { default?: () => express.RequestHandler }).default ??
   (helmetModule as unknown as () => express.RequestHandler);
 
+const allowedOrigins = new Set(
+  [
+    'http://localhost:5173',
+    ...(process.env.CLIENT_URL || '')
+      .split(',')
+      .map((origin) => origin.trim().replace(/\/+$/, ''))
+      .filter(Boolean),
+  ]
+);
+
 app.use(helmet());
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || 'http://localhost:5173',
+    origin: (origin, callback) => {
+      if (!origin) {
+        callback(null, true);
+        return;
+      }
+      const normalized = origin.replace(/\/+$/, '');
+      if (allowedOrigins.has(normalized)) {
+        callback(null, true);
+        return;
+      }
+      callback(new Error(`CORS blocked for origin: ${origin}`));
+    },
     credentials: true,
   })
 );
