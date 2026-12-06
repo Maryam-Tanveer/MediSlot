@@ -2,6 +2,7 @@ import { LogOut, Stethoscope } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { NotificationBell } from './NotificationBell';
 import { ThemeToggle } from './ThemeToggle';
 
 export interface NavItem {
@@ -55,6 +56,7 @@ export function AppShell({ title, navItems, children }: AppShellProps) {
                 </span>
               </div>
             )}
+            <NotificationBell />
             <ThemeToggle />
             <button
               type="button"

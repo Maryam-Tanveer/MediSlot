@@ -1,15 +1,32 @@
 import 'dotenv/config';
 import cors from 'cors';
 import express from 'express';
-import helmet from 'helmet';
+import * as helmetModule from 'helmet';
 import { prisma } from './lib/prisma.js';
 import { verifyCronSecret } from './middleware/cronAuth.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import { adminRouter } from './routes/admin.js';
+import { adminCounterRouter } from './routes/adminCounter.js';
+import { adminFinanceRouter } from './routes/adminFinance.js';
+import { appointmentsRouter } from './routes/appointments.js';
 import { authRouter } from './routes/auth.js';
+import { doctorRouter } from './routes/doctor.js';
+import { doctorApplicationsRouter } from './routes/doctorApplications.js';
+import { doctorOpdRouter } from './routes/doctorOpd.js';
+import { helpdeskRouter } from './routes/helpdesk.js';
+import { notificationsRouter } from './routes/notifications.js';
 import { patientRouter } from './routes/patient.js';
+import { patientCareRouter } from './routes/patientCare.js';
+import { publicRouter } from './routes/public.js';
 import { uploadsRouter } from './routes/uploads.js';
+import { webhooksRouter } from './routes/webhooks.js';
+import { createBulkNotifications, notifyAllAdmins } from './services/notificationService.js';
 
 export const app = express();
+
+const helmet =
+  (helmetModule as unknown as { default?: () => express.RequestHandler }).default ??
+  (helmetModule as unknown as () => express.RequestHandler);
 
 app.use(helmet());
 app.use(
@@ -32,9 +49,21 @@ app.get('/api/health', async (_req, res) => {
   }
 });
 
+app.use('/api/webhooks', webhooksRouter);
+app.use('/api/public', publicRouter);
 app.use('/api/auth', authRouter);
 app.use('/api/uploads', uploadsRouter);
 app.use('/api/patient', patientRouter);
+app.use('/api/patient', patientCareRouter);
+app.use('/api/doctor-applications', doctorApplicationsRouter);
+app.use('/api/doctor', doctorRouter);
+app.use('/api/doctor', doctorOpdRouter);
+app.use('/api/admin', adminRouter);
+app.use('/api/admin/counter', adminCounterRouter);
+app.use('/api/admin/finance', adminFinanceRouter);
+app.use('/api/helpdesk', helpdeskRouter);
+app.use('/api/notifications', notificationsRouter);
+app.use('/api', appointmentsRouter);
 
 // Vercel Hobby Daily Cron (runs 1x/day via vercel.json)
 app.get('/api/cron/daily', verifyCronSecret, async (_req, res) => {
@@ -49,9 +78,67 @@ app.get('/api/cron/daily', verifyCronSecret, async (_req, res) => {
     },
   });
 
+  // Send daily appointment reminders for today and tomorrow
+  const tomorrow = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1));
+  const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+
+  const upcomingAppointments = await prisma.appointment.findMany({
+    where: {
+      status: 'CONFIRMED',
+      appointmentDate: { in: [today, tomorrow] },
+    },
+    include: {
+      patient: { select: { userId: true } },
+      doctor: { select: { fullName: true, roomNumber: true } },
+    },
+  });
+
+  await createBulkNotifications(
+    upcomingAppointments.map((appt) => ({
+      userId: appt.patient.userId,
+      title: 'Upcoming Hospital Appointment Reminder',
+      body: `Reminder: ${appt.appointmentDate.toISOString().slice(0, 10)} at ${appt.startTime}${
+        appt.doctor ? ` with ${appt.doctor.fullName} (${appt.doctor.roomNumber})` : ''
+      }.`,
+      type: 'APPOINTMENT_REMINDER',
+      link: '/patient/appointments',
+    }))
+  );
+
+  // Doctor medical license expiry alerts (next 30 days)
+  const thirtyDaysLater = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+  const expiringDoctors = await prisma.doctor.findMany({
+    where: {
+      isActive: true,
+      licenseExpiry: { lte: thirtyDaysLater },
+    },
+    select: { id: true, userId: true, fullName: true, licenseExpiry: true },
+  });
+
+  if (expiringDoctors.length > 0) {
+    await createBulkNotifications(
+      expiringDoctors.map((doc) => ({
+        userId: doc.userId,
+        title: 'Medical License Renewal Reminder',
+        body: `Your medical license expires on ${doc.licenseExpiry.toISOString().slice(0, 10)}. Please renew and notify Admin.`,
+        type: 'LICENSE_EXPIRY',
+        link: '/doctor/schedule',
+      }))
+    );
+
+    await notifyAllAdmins({
+      title: 'Doctor License Expiry Alert',
+      body: `${expiringDoctors.length} active doctor(s) have medical licenses expiring within 30 days.`,
+      type: 'LICENSE_EXPIRY_ADMIN',
+      link: '/admin/setup',
+    });
+  }
+
   res.json({
     ok: true,
     expiredHoldsCleaned: expired.count,
+    remindersSent: upcomingAppointments.length,
+    expiringLicenseAlerts: expiringDoctors.length,
     ranAt: now.toISOString(),
   });
 });

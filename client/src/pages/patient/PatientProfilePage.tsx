@@ -6,7 +6,7 @@ import { CloudinaryUploader, type UploadedAsset } from '../../components/Cloudin
 import { PhoneInput } from '../../components/PhoneInput';
 import { useAuth } from '../../contexts/AuthContext';
 import { api, getApiErrorMessage } from '../../lib/api';
-import { patientNavItems } from './PatientDashboardPage';
+import { patientNavItems } from '../../lib/navigation';
 
 interface PatientProfileData {
   id: string;
