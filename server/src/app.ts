@@ -40,6 +40,10 @@ app.use(
 app.use('/api/webhooks/stripe', express.raw({ type: 'application/json' }));
 app.use(express.json({ limit: '1mb' }));
 
+app.get('/', (_req, res) => {
+  res.json({ status: 'ok', service: 'medislot-api', health: '/api/health' });
+});
+
 app.get('/api/health', async (_req, res) => {
   try {
     await prisma.$queryRaw`SELECT 1`;
@@ -148,3 +152,5 @@ app.use('/api', (_req, res) => {
 });
 
 app.use(errorHandler);
+
+export default app;
