@@ -51,6 +51,19 @@ export function errorHandler(
       res.status(404).json({ error: 'Requested record was not found.' });
       return;
     }
+    if (err.code === 'P1001' || err.code === 'P1002' || err.code === 'P1017') {
+      res.status(503).json({
+        error: 'Database is waking up or temporarily unreachable. Please retry in a few seconds.',
+      });
+      return;
+    }
+  }
+
+  if (err instanceof Prisma.PrismaClientInitializationError) {
+    res.status(503).json({
+      error: 'Database connection could not be established. Please retry in a few seconds.',
+    });
+    return;
   }
 
   console.error('Unhandled server error:', err);
