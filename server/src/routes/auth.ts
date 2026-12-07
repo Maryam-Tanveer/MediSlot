@@ -24,6 +24,7 @@ const registerSchema = z.object({
 const loginSchema = z.object({
   email: z.string().trim().email('Valid email is required'),
   password: z.string().min(1, 'Password is required'),
+  expectedRole: z.enum(['ADMIN', 'DOCTOR', 'PATIENT']).optional(),
 });
 
 const refreshSchema = z.object({

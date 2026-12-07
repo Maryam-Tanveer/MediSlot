@@ -94,7 +94,11 @@ export async function registerPatient(input: {
   };
 }
 
-export async function loginUser(input: { email: string; password: string }) {
+export async function loginUser(input: {
+  email: string;
+  password: string;
+  expectedRole?: UserRole;
+}) {
   const normalizedEmail = input.email.trim().toLowerCase();
   const user = await prisma.user.findUnique({
     where: { email: normalizedEmail },
@@ -112,6 +116,19 @@ export async function loginUser(input: { email: string; password: string }) {
   const isMatch = await bcrypt.compare(input.password, user.passwordHash);
   if (!isMatch) {
     throw new AppError(401, 'Invalid email or password');
+  }
+
+  if (input.expectedRole && user.role !== input.expectedRole) {
+    if (input.expectedRole === UserRole.DOCTOR && user.doctorApplication) {
+      throw new AppError(
+        403,
+        `Your doctor application status is ${user.doctorApplication.status.replace(/_/g, ' ')}. Doctor Portal unlocks after Admin approval — sign in under the Patient tab to track it.`
+      );
+    }
+    throw new AppError(
+      403,
+      `This account is registered as ${user.role}. Please switch to the ${user.role} portal tab to sign in.`
+    );
   }
 
   const tokens = issueTokens(user.id, user.role);

@@ -30,7 +30,11 @@ interface AuthResponse {
 interface AuthContextValue {
   user: AuthUser | null;
   isLoading: boolean;
-  login: (payload: { email: string; password: string }) => Promise<AuthUser>;
+  login: (payload: {
+    email: string;
+    password: string;
+    expectedRole?: UserRole;
+  }) => Promise<AuthUser>;
   register: (payload: {
     fullName: string;
     email: string;
@@ -75,7 +79,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     void refreshUser();
   }, [refreshUser]);
 
-  const login = async (payload: { email: string; password: string }) => {
+  const login = async (payload: {
+    email: string;
+    password: string;
+    expectedRole?: UserRole;
+  }) => {
     const { data } = await api.post<AuthResponse>('/auth/login', payload);
     tokenStorage.setTokens(data.accessToken, data.refreshToken);
     setUser(data.user);

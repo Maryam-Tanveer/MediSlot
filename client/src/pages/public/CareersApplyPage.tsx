@@ -195,13 +195,13 @@ export function CareersApplyPage() {
             </p>
             <div className="mt-4 flex gap-3">
               <Link
-                to="/register"
+                to="/register?role=doctor"
                 className="rounded-lg bg-light-primary px-4 py-2 text-sm font-semibold text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary"
               >
                 Register Account
               </Link>
               <Link
-                to="/login"
+                to="/login?portal=doctor"
                 className="rounded-lg border border-light-outline px-4 py-2 text-sm font-semibold dark:border-dark-outline"
               >
                 Sign In
