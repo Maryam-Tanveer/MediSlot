@@ -85,7 +85,13 @@ export function getApiErrorMessage(err: unknown, fallback = 'Something went wron
       | { error?: string; details?: Array<{ path?: string; message?: string }> }
       | undefined;
     if (data?.details?.length) {
-      return data.details.map((d) => d.message).filter(Boolean).join(', ');
+      return data.details
+        .map((d) => {
+          if (!d.message) return '';
+          return d.path ? `${d.path}: ${d.message}` : d.message;
+        })
+        .filter(Boolean)
+        .join(' | ');
     }
     if (data?.error) return data.error;
   }

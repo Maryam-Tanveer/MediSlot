@@ -16,56 +16,58 @@ const docRefSchema = z.object({
 });
 
 const applicationSchema = z.object({
-  departmentId: z.string().min(1),
-  fullName: z.string().trim().min(2).max(100),
-  phone: z.string().trim().regex(/^\+\d{1,4}\s?\d{6,14}$/, 'Include country code prefix'),
-  cnic: z.string().trim().min(5).max(30),
-  gender: z.string().trim().min(1).max(30),
-  languages: z.array(z.string().trim().min(1)).min(1),
+  departmentId: z.string().min(1, 'Please select a Department (Step 2)'),
+  fullName: z.string().trim().min(2, 'Full name is required (Step 1)').max(100),
+  phone: z.string().trim().regex(/^\+\d{1,4}\s?\d{6,14}$/, 'Include country code prefix (Step 1)'),
+  cnic: z.string().trim().min(5, 'CNIC / National ID is required (Step 1)').max(30),
+  gender: z.string().trim().min(1, 'Gender is required (Step 1)').max(30),
+  languages: z.array(z.string().trim().min(1)).min(1, 'At least one language is required (Step 1)'),
   avatarUrl: z.string().url().nullable().optional(),
   avatarPublicId: z.string().nullable().optional(),
   degrees: z
     .array(
       z.object({
-        title: z.string().trim().min(1),
-        institution: z.string().trim().min(1),
-        year: z.string().trim().min(2),
+        title: z.string().trim().min(1, 'Degree title is required (Step 2)'),
+        institution: z.string().trim().min(1, 'Degree institution is required (Step 2)'),
+        year: z.string().trim().min(2, 'Degree passing year is required (Step 2)'),
       })
     )
-    .min(1),
-  licenseNumber: z.string().trim().min(3).max(60),
-  licenseExpiry: z.string().min(1),
+    .min(1, 'At least one complete degree (title, institution, year) is required (Step 2)'),
+  licenseNumber: z.string().trim().min(3, 'License number is required (Step 2)').max(60),
+  licenseExpiry: z.string().min(1, 'License expiry date is required (Step 2)'),
   yearsExperience: z.coerce.number().int().min(0).max(70),
   previousHospitals: z
     .array(
       z.object({
-        hospitalName: z.string().trim().min(1),
-        role: z.string().trim().min(1),
-        duration: z.string().trim().min(1),
+        hospitalName: z.string().trim().min(1, 'Hospital name is required'),
+        role: z.string().trim().min(1, 'Role is required'),
+        duration: z.string().trim().min(1, 'Duration is required'),
       })
     )
     .default([]),
-  degreeDocs: z.array(docRefSchema).min(1, 'At least one degree certificate is required'),
-  licenseDocPublicId: z.string().trim().min(1, 'Medical license document is required'),
+  degreeDocs: z.array(docRefSchema).min(1, 'At least one degree certificate is required (Step 3)'),
+  licenseDocPublicId: z.string().trim().min(1, 'Medical license document is required (Step 3)'),
   licenseDocType: z.enum(['image', 'raw']).default('image'),
-  cnicFrontPublicId: z.string().trim().min(1, 'CNIC front document is required'),
+  cnicFrontPublicId: z.string().trim().min(1, 'CNIC front document is required (Step 3)'),
   cnicFrontType: z.enum(['image', 'raw']).default('image'),
-  cnicBackPublicId: z.string().trim().min(1, 'CNIC back document is required'),
+  cnicBackPublicId: z.string().trim().min(1, 'CNIC back document is required (Step 3)'),
   cnicBackType: z.enum(['image', 'raw']).default('image'),
   experienceDocs: z.array(docRefSchema).default([]),
-  bio: z.string().trim().min(20).max(2000),
-  conditionsTreated: z.array(z.string().trim().min(1)).min(1),
-  expectedFee: z.coerce.number().int().min(100),
+  bio: z.string().trim().min(20, 'Bio must be at least 20 characters (Step 4)').max(2000),
+  conditionsTreated: z
+    .array(z.string().trim().min(1))
+    .min(1, 'At least one condition treated is required (Step 4)'),
+  expectedFee: z.coerce.number().int().min(100, 'Expected fee must be at least 100 (Step 4)'),
   preferredSchedule: z
     .array(
       z.object({
         dayOfWeek: z.number().int().min(0).max(6),
-        label: z.string().trim().min(1),
-        startTime: z.string().regex(/^\d{2}:\d{2}$/),
-        endTime: z.string().regex(/^\d{2}:\d{2}$/),
+        label: z.string().trim().min(1, 'Shift label is required (Step 4)'),
+        startTime: z.string().regex(/^\d{2}:\d{2}$/, 'Shift start time is required (Step 4)'),
+        endTime: z.string().regex(/^\d{2}:\d{2}$/, 'Shift end time is required (Step 4)'),
       })
     )
-    .min(1),
+    .min(1, 'At least one OPD shift is required (Step 4)'),
 });
 
 doctorApplicationsRouter.use(authenticateJWT);

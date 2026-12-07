@@ -112,11 +112,15 @@ export function CareersApplyPage() {
         languages: splitList(languagesText),
         avatarUrl: avatar?.secureUrl || null,
         avatarPublicId: avatar?.publicId || null,
-        degrees: degrees.filter((d) => d.title.trim() && d.institution.trim()),
+        degrees: degrees.filter(
+          (d) => d.title.trim() && d.institution.trim() && d.year.trim().length >= 2
+        ),
         licenseNumber,
         licenseExpiry,
         yearsExperience,
-        previousHospitals: previousHospitals.filter((h) => h.hospitalName.trim()),
+        previousHospitals: previousHospitals.filter(
+          (h) => h.hospitalName.trim() && h.role.trim() && h.duration.trim()
+        ),
         degreeDocs,
         licenseDocPublicId: licenseDoc.publicId,
         licenseDocType: licenseDoc.resourceType,
@@ -162,9 +166,81 @@ export function CareersApplyPage() {
     onError: (err) => setError(getApiErrorMessage(err, 'Failed to re-upload documents')),
   });
 
+  const handleNextStep = () => {
+    setError(null);
+    if (step === 1) {
+      if (fullName.trim().length < 2) {
+        setError('Step 1: Full Name (with Dr.) is required.');
+        return;
+      }
+      if (!/^\+\d{1,4}\s?\d{6,14}$/.test(phone.trim())) {
+        setError('Step 1: Enter a valid phone number with country code.');
+        return;
+      }
+      if (cnic.trim().length < 5) {
+        setError('Step 1: CNIC / National ID is required.');
+        return;
+      }
+    }
+    if (step === 2) {
+      if (!departmentId) {
+        setError('Step 2: Please select your medical Department.');
+        return;
+      }
+      if (licenseNumber.trim().length < 3) {
+        setError('Step 2: PMDC / Medical License Number is required.');
+        return;
+      }
+      if (!licenseExpiry) {
+        setError('Step 2: License Expiry Date is required.');
+        return;
+      }
+      const validDegrees = degrees.filter(
+        (d) => d.title.trim() && d.institution.trim() && d.year.trim().length >= 2
+      );
+      if (validDegrees.length === 0) {
+        setError('Step 2: Complete at least one Degree (Title, Institution, and Passing Year).');
+        return;
+      }
+      const partialHospital = previousHospitals.find(
+        (h) =>
+          (h.hospitalName.trim() || h.duration.trim()) &&
+          (!h.hospitalName.trim() || !h.role.trim() || !h.duration.trim())
+      );
+      if (partialHospital) {
+        setError(
+          'Step 2: Complete Hospital Name, Role, and Duration for Previous Hospitals (or leave Hospital Name empty).'
+        );
+        return;
+      }
+    }
+    if (step === 3) {
+      if (degreeDocs.length === 0 || !licenseDoc || !cnicFront || !cnicBack) {
+        setError('Step 3: Please upload Degree Certificate(s), Medical License, and CNIC Front & Back.');
+        return;
+      }
+    }
+    setStep((s) => Math.min(4, s + 1));
+  };
+
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     setError(null);
+    if (!departmentId || !licenseNumber.trim() || !licenseExpiry || cnic.trim().length < 5) {
+      setError('Some required details in Step 1 or Step 2 are incomplete. Please review earlier steps.');
+      return;
+    }
+    const validDegrees = degrees.filter(
+      (d) => d.title.trim() && d.institution.trim() && d.year.trim().length >= 2
+    );
+    if (validDegrees.length === 0) {
+      setError('Step 2: Each degree needs Title, Institution, and Passing Year (e.g. 2018).');
+      return;
+    }
+    if (bio.trim().length < 20) {
+      setError('Step 4: Professional Bio must be at least 20 characters.');
+      return;
+    }
     submitMutation.mutate();
   };
 
@@ -798,7 +874,7 @@ export function CareersApplyPage() {
               {step < 4 ? (
                 <button
                   type="button"
-                  onClick={() => setStep((s) => Math.min(4, s + 1))}
+                  onClick={handleNextStep}
                   className="rounded-lg bg-light-primary px-5 py-2 text-sm font-semibold text-light-on-primary transition-opacity hover:opacity-90 dark:bg-dark-primary dark:text-dark-on-primary"
                 >
                   Next Step
