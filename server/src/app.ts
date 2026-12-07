@@ -29,9 +29,10 @@ const helmet =
   (helmetModule as unknown as { default?: () => express.RequestHandler }).default ??
   (helmetModule as unknown as () => express.RequestHandler);
 
-const allowedOrigins = new Set(
+const configuredOrigins = new Set(
   [
     'http://localhost:5173',
+    'https://medi-slot-vfut.vercel.app',
     ...(process.env.CLIENT_URL || '')
       .split(',')
       .map((origin) => origin.trim().replace(/\/+$/, ''))
@@ -39,20 +40,22 @@ const allowedOrigins = new Set(
   ]
 );
 
+export function isAllowedOrigin(origin?: string): boolean {
+  if (!origin) return true;
+  const normalized = origin.replace(/\/+$/, '');
+  if (configuredOrigins.has(normalized)) return true;
+  return /^https:\/\/medi-slot(-[a-z0-9-]+)?\.vercel\.app$/i.test(normalized);
+}
+
 app.use(helmet());
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin) {
+      if (isAllowedOrigin(origin)) {
         callback(null, true);
         return;
       }
-      const normalized = origin.replace(/\/+$/, '');
-      if (allowedOrigins.has(normalized)) {
-        callback(null, true);
-        return;
-      }
-      callback(new Error(`CORS blocked for origin: ${origin}`));
+      callback(null, false);
     },
     credentials: true,
   })

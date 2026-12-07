@@ -16,8 +16,11 @@ import { notifyWaitlistForSlot } from './waitlistService.js';
 
 const CUTOFF_HOURS = 2;
 
-function getPrimaryClientUrl(): string {
-  const raw = process.env.CLIENT_URL || 'http://localhost:5173';
+function getPrimaryClientUrl(preferredOrigin?: string): string {
+  if (preferredOrigin) {
+    return preferredOrigin.trim().replace(/\/+$/, '');
+  }
+  const raw = process.env.CLIENT_URL || 'https://medi-slot-vfut.vercel.app';
   const first = raw
     .split(',')
     .map((url) => url.trim().replace(/\/+$/, ''))
@@ -52,6 +55,7 @@ export async function createDoctorAppointment(input: {
   source?: BookingSource;
   markPaidAtCounter?: boolean;
   adminActorId?: string;
+  clientOrigin?: string;
 }) {
   const availability = await getDoctorAvailableSlots(input.doctorId, input.dateStr);
   if (!availability) {
@@ -149,7 +153,7 @@ export async function createDoctorAppointment(input: {
 
   if (isOnline) {
     const stripe = getStripeClient();
-    const clientUrl = getPrimaryClientUrl();
+    const clientUrl = getPrimaryClientUrl(input.clientOrigin);
     const session = await stripe.checkout.sessions.create({
       mode: 'payment',
       expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
@@ -222,6 +226,7 @@ export async function createPackageBooking(input: {
   dateStr: string;
   startTime: string;
   paymentMethod: PaymentMethod;
+  clientOrigin?: string;
 }) {
   const pkg = await prisma.healthPackage.findFirst({
     where: { id: input.packageId, isActive: true },
@@ -258,7 +263,7 @@ export async function createPackageBooking(input: {
 
   if (isOnline) {
     const stripe = getStripeClient();
-    const clientUrl = getPrimaryClientUrl();
+    const clientUrl = getPrimaryClientUrl(input.clientOrigin);
     const session = await stripe.checkout.sessions.create({
       mode: 'payment',
       expires_at: Math.floor(Date.now() / 1000) + 30 * 60,

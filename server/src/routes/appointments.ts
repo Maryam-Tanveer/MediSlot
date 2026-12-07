@@ -79,6 +79,13 @@ appointmentsRouter.post(
       throw new AppError(400, 'Either doctorId or packageId is required');
     }
 
+    const reqOrigin =
+      typeof req.headers.origin === 'string' &&
+      (req.headers.origin.startsWith('http://localhost:') ||
+        /^https:\/\/medi-slot(-[a-z0-9-]+)?\.vercel\.app$/i.test(req.headers.origin))
+        ? req.headers.origin
+        : undefined;
+
     if (data.packageId && !data.doctorId) {
       const result = await createPackageBooking({
         patientId,
@@ -88,6 +95,7 @@ appointmentsRouter.post(
         dateStr: data.appointmentDate,
         startTime: data.startTime,
         paymentMethod: data.paymentMethod as PaymentMethod,
+        clientOrigin: reqOrigin,
       });
       res.status(201).json(result);
       return;
@@ -102,6 +110,7 @@ appointmentsRouter.post(
       startTime: data.startTime,
       paymentMethod: data.paymentMethod as PaymentMethod,
       source: BookingSource.ONLINE,
+      clientOrigin: reqOrigin,
     });
 
     res.status(201).json(result);
