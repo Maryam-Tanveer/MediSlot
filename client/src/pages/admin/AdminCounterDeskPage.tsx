@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Camera, CheckCircle2, QrCode, Search, Stethoscope, X } from 'lucide-react';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import jsQR from 'jsqr';
+import { Camera, CheckCircle2, QrCode, Search, Stethoscope, Upload, X } from 'lucide-react';
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { AppShell } from '../../components/AppShell';
 import { api, getApiErrorMessage } from '../../lib/api';
 import { formatCurrency } from '../../lib/globalPrefixes';
@@ -112,6 +113,57 @@ export function AdminCounterDeskPage() {
     lookupMutation.mutate();
   };
 
+  const lookupDecodedCode = (value: string) => {
+    setLookupCode(value);
+    setScannerOpen(false);
+    api
+      .get<{ appointment: CounterAppointment }>('/admin/counter/lookup', {
+        params: { code: value },
+      })
+      .then((res) => {
+        setError(null);
+        selectAppointment(res.data.appointment);
+      })
+      .catch((err) => setError(getApiErrorMessage(err)));
+  };
+
+  const handleQrImageUpload = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setScannerError(null);
+
+    const img = new Image();
+    const objectUrl = URL.createObjectURL(file);
+    img.onload = () => {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width;
+        canvas.height = img.height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          setScannerError('Could not read uploaded image.');
+          return;
+        }
+        ctx.drawImage(img, 0, 0);
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const decoded = jsQR(imageData.data, imageData.width, imageData.height);
+        if (decoded?.data?.trim()) {
+          lookupDecodedCode(decoded.data.trim());
+        } else {
+          setScannerError('No MediSlot QR code found in this image. Try a clearer crop.');
+        }
+      } finally {
+        URL.revokeObjectURL(objectUrl);
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      setScannerError('Invalid image file.');
+    };
+    img.src = objectUrl;
+    e.target.value = '';
+  };
+
   useEffect(() => {
     if (!scannerOpen) return;
     let cancelled = false;
@@ -120,17 +172,10 @@ export function AdminCounterDeskPage() {
 
     async function startScanner() {
       setScannerError(null);
-      const BarcodeDetectorCtor = (
-        window as unknown as {
-          BarcodeDetector?: new (opts: { formats: string[] }) => {
-            detect: (source: HTMLVideoElement) => Promise<Array<{ rawValue?: string }>>;
-          };
-        }
-      ).BarcodeDetector;
 
-      if (!BarcodeDetectorCtor || !navigator.mediaDevices?.getUserMedia) {
+      if (!navigator.mediaDevices?.getUserMedia) {
         setScannerError(
-          'Live camera QR scanning is not supported in this browser. Please paste or type the booking code below.'
+          'Camera is unavailable in this browser/context (requires HTTPS or localhost). You can upload a QR screenshot below.'
         );
         return;
       }
@@ -143,34 +188,33 @@ export function AdminCounterDeskPage() {
         videoRef.current.srcObject = stream;
         await videoRef.current.play();
 
-        const detector = new BarcodeDetectorCtor({ formats: ['qr_code'] });
-        const tick = async () => {
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+        const tick = () => {
           if (cancelled || !videoRef.current) return;
-          try {
-            const codes = await detector.detect(videoRef.current);
-            const value = codes[0]?.rawValue?.trim();
+          const video = videoRef.current;
+          if (video.readyState === video.HAVE_ENOUGH_DATA && ctx && video.videoWidth > 0) {
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const code = jsQR(imageData.data, imageData.width, imageData.height, {
+              inversionAttempts: 'dontInvert',
+            });
+            const value = code?.data?.trim();
             if (value) {
-              setLookupCode(value);
-              setScannerOpen(false);
-              api
-                .get<{ appointment: CounterAppointment }>('/admin/counter/lookup', {
-                  params: { code: value },
-                })
-                .then((res) => {
-                  setError(null);
-                  selectAppointment(res.data.appointment);
-                })
-                .catch((err) => setError(getApiErrorMessage(err)));
+              lookupDecodedCode(value);
               return;
             }
-          } catch {
-            // Continue frame scanning
           }
-          rafId = requestAnimationFrame(() => void tick());
+          rafId = requestAnimationFrame(tick);
         };
-        rafId = requestAnimationFrame(() => void tick());
+        rafId = requestAnimationFrame(tick);
       } catch {
-        setScannerError('Camera access denied or unavailable. Enter the booking code manually.');
+        setScannerError(
+          'Camera permission denied or no webcam found. You can still upload a QR screenshot below.'
+        );
       }
     }
 
@@ -450,9 +494,21 @@ export function AdminCounterDeskPage() {
                 <video ref={videoRef} muted playsInline className="h-64 w-full object-cover" />
               </div>
             )}
-            <p className="text-xs text-light-on-surface-muted dark:text-dark-on-surface-muted">
-              Point the camera at the patient&apos;s MediSlot QR slip to auto-load check-in details.
-            </p>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-light-outline pt-3 dark:border-dark-outline">
+              <p className="text-xs text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                Point webcam at QR slip or upload a QR image:
+              </p>
+              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-light-outline bg-light-surface px-3 py-1.5 text-xs font-semibold text-light-on-surface hover:border-light-primary dark:border-dark-outline dark:bg-dark-surface dark:text-dark-on-surface">
+                <Upload className="h-3.5 w-3.5" />
+                <span>Upload QR Image</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleQrImageUpload}
+                  className="sr-only"
+                />
+              </label>
+            </div>
           </div>
         </div>
       )}
