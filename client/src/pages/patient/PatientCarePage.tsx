@@ -10,6 +10,7 @@ import {
 } from '../../components/PrintableDocsModal';
 import { useAuth } from '../../contexts/AuthContext';
 import { api } from '../../lib/api';
+import { getLocalTodayStr } from '../../lib/globalPrefixes';
 import { patientNavItems } from '../../lib/navigation';
 
 interface CareResponse {
@@ -27,7 +28,7 @@ interface TrackerLog {
 export function PatientCarePage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const [todayStr] = useState(() => new Date().toISOString().slice(0, 10));
+  const [todayStr] = useState(() => getLocalTodayStr());
 
   const [selectedRx, setSelectedRx] = useState<PrintablePrescription | null>(null);
   const [selectedCert, setSelectedCert] = useState<PrintableCertificate | null>(null);

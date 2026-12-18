@@ -3,7 +3,7 @@ import { Banknote, CheckCircle2, RefreshCcw, ScrollText, Wallet } from 'lucide-r
 import { useState } from 'react';
 import { AppShell } from '../../components/AppShell';
 import { api, getApiErrorMessage } from '../../lib/api';
-import { formatCurrency } from '../../lib/globalPrefixes';
+import { formatCurrency, getLocalMonthStr, getLocalTodayStr } from '../../lib/globalPrefixes';
 import { adminNavItems } from '../../lib/navigation';
 
 interface ReconciliationResponse {
@@ -64,8 +64,10 @@ interface AuditItem {
 
 export function AdminFinancePage() {
   const queryClient = useQueryClient();
-  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
-  const [month, setMonth] = useState(() => new Date().toISOString().slice(0, 7));
+  const [date, setDate] = useState(() => getLocalTodayStr());
+  const [month, setMonth] = useState(() => getLocalMonthStr());
+  const [auditSearch, setAuditSearch] = useState('');
+  const [auditLimit, setAuditLimit] = useState(15);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -321,36 +323,78 @@ export function AdminFinancePage() {
         </section>
 
         <section className="rounded-xl border border-light-outline bg-light-surface-card p-6 dark:border-dark-outline dark:bg-dark-surface-card">
-          <div className="flex items-center gap-2.5 border-b border-light-outline pb-4 dark:border-dark-outline">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-light-surface-muted text-light-on-surface dark:bg-dark-surface-muted dark:text-dark-on-surface">
-              <ScrollText className="h-4 w-4" />
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-light-outline pb-4 dark:border-dark-outline">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-light-surface-muted text-light-on-surface dark:bg-dark-surface-muted dark:text-dark-on-surface">
+                <ScrollText className="h-4 w-4" />
+              </div>
+              <h2 className="font-headline text-lg font-normal text-light-on-surface dark:text-dark-on-surface">
+                Security &amp; Operations Audit Log
+              </h2>
             </div>
-            <h2 className="font-headline text-lg font-normal text-light-on-surface dark:text-dark-on-surface">
-              Security &amp; Operations Audit Log
-            </h2>
+            <input
+              value={auditSearch}
+              onChange={(e) => {
+                setAuditSearch(e.target.value);
+                setAuditLimit(15);
+              }}
+              placeholder="Search action / actor..."
+              className="rounded-lg border border-light-outline bg-light-surface px-3 py-1.5 text-xs outline-none focus:border-light-primary dark:border-dark-outline dark:bg-dark-surface"
+            />
           </div>
-          <div className="mt-3 divide-y divide-light-outline text-xs dark:divide-dark-outline">
-            {auditLogs?.length ? (
-              auditLogs.slice(0, 15).map((log) => (
-                <div key={log.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
-                  <div>
-                    <span className="font-mono font-semibold text-light-primary dark:text-dark-primary">
-                      {log.action}
-                    </span>{' '}
-                    on <span className="font-mono text-light-on-surface-muted dark:text-dark-on-surface-muted">{log.entityType}</span>{' '}
-                    by <span className="font-medium text-light-on-surface dark:text-dark-on-surface">{log.actor.fullName}</span>
-                  </div>
-                  <span className="font-mono text-light-on-surface-muted dark:text-dark-on-surface-muted">
-                    {new Date(log.createdAt).toLocaleString()}
-                  </span>
+          {(() => {
+            const q = auditSearch.trim().toLowerCase();
+            const filteredLogs = (auditLogs || []).filter(
+              (log) =>
+                !q ||
+                log.action.toLowerCase().includes(q) ||
+                log.entityType.toLowerCase().includes(q) ||
+                log.actor.fullName.toLowerCase().includes(q)
+            );
+            return (
+              <>
+                <div className="mt-3 divide-y divide-light-outline text-xs dark:divide-dark-outline">
+                  {filteredLogs.length ? (
+                    filteredLogs.slice(0, auditLimit).map((log) => (
+                      <div key={log.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
+                        <div>
+                          <span className="font-mono font-semibold text-light-primary dark:text-dark-primary">
+                            {log.action}
+                          </span>{' '}
+                          on{' '}
+                          <span className="font-mono text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                            {log.entityType}
+                          </span>{' '}
+                          by{' '}
+                          <span className="font-medium text-light-on-surface dark:text-dark-on-surface">
+                            {log.actor.fullName}
+                          </span>
+                        </div>
+                        <span className="font-mono text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                          {new Date(log.createdAt).toLocaleString()}
+                        </span>
+                      </div>
+                    ))
+                  ) : (
+                    <p className="py-5 text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                      No matching audit entries.
+                    </p>
+                  )}
                 </div>
-              ))
-            ) : (
-              <p className="py-5 text-light-on-surface-muted dark:text-dark-on-surface-muted">
-                No audit entries yet.
-              </p>
-            )}
-          </div>
+                {filteredLogs.length > auditLimit && (
+                  <div className="mt-3 text-center">
+                    <button
+                      type="button"
+                      onClick={() => setAuditLimit((prev) => prev + 25)}
+                      className="rounded-lg border border-light-outline px-4 py-1.5 text-xs font-semibold hover:bg-light-surface-muted dark:border-dark-outline dark:hover:bg-dark-surface-muted"
+                    >
+                      Show More ({filteredLogs.length - auditLimit} remaining)
+                    </button>
+                  </div>
+                )}
+              </>
+            );
+          })()}
         </section>
       </div>
     </AppShell>

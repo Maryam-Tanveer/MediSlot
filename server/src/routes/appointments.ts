@@ -10,6 +10,7 @@ import bcrypt from 'bcryptjs';
 import { randomBytes } from 'node:crypto';
 import { Router } from 'express';
 import { z } from 'zod';
+import { getHospitalTodayStr } from '../lib/hospitalTime.js';
 import { prisma } from '../lib/prisma.js';
 import { getStripeClient } from '../lib/stripe.js';
 import { authenticateJWT, requireRole } from '../middleware/auth.js';
@@ -148,7 +149,7 @@ appointmentsRouter.get(
       orderBy: [{ appointmentDate: 'desc' }, { startTime: 'desc' }],
     });
 
-    const todayStr = new Date().toISOString().slice(0, 10);
+    const todayStr = getHospitalTodayStr();
     const enriched = await Promise.all(
       appointments.map(async (appt) => {
         let patientsAhead: number | null = null;

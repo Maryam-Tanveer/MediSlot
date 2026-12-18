@@ -3,6 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { Router } from 'express';
 import { z } from 'zod';
 import { createAuthenticatedAssetUrl } from '../lib/cloudinary.js';
+import { getHospitalTodayStr, toDbDate } from '../lib/hospitalTime.js';
 import { prisma } from '../lib/prisma.js';
 import { authenticateJWT, requireRole } from '../middleware/auth.js';
 import { AppError } from '../middleware/errorHandler.js';
@@ -51,8 +52,8 @@ const completeCheckupSchema = z.object({
 doctorOpdRouter.get('/queue/today', async (req, res) => {
   const doctorId = requireDoctorId(req.user!.doctorId);
   const dateStr =
-    (req.query.date ? String(req.query.date) : '') || new Date().toISOString().slice(0, 10);
-  const targetDate = new Date(`${dateStr}T00:00:00.000Z`);
+    (req.query.date ? String(req.query.date) : '') || getHospitalTodayStr();
+  const targetDate = toDbDate(dateStr);
 
   const appointments = await prisma.appointment.findMany({
     where: {
@@ -106,8 +107,8 @@ doctorOpdRouter.post(
   async (req, res) => {
     const doctorId = requireDoctorId(req.user!.doctorId);
     const { minutes, date } = req.body as z.infer<typeof runningLateSchema>;
-    const dateStr = date || new Date().toISOString().slice(0, 10);
-    const targetDate = new Date(`${dateStr}T00:00:00.000Z`);
+    const dateStr = date || getHospitalTodayStr();
+    const targetDate = toDbDate(dateStr);
 
     const remaining = await prisma.appointment.findMany({
       where: {

@@ -15,7 +15,7 @@ import { PublicHeader } from '../../components/PublicHeader';
 import { SlotPicker } from '../../components/SlotPicker';
 import { useAuth } from '../../contexts/AuthContext';
 import { api, getApiErrorMessage } from '../../lib/api';
-import { formatCurrency } from '../../lib/globalPrefixes';
+import { formatCurrency, getLocalTodayStr } from '../../lib/globalPrefixes';
 import { WEEKDAY_NAMES } from '../../lib/navigation';
 
 interface DoctorDetailResponse {
@@ -62,7 +62,7 @@ export function DoctorDetailPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
 
-  const [todayStr] = useState(() => new Date().toISOString().slice(0, 10));
+  const [todayStr] = useState(() => getLocalTodayStr());
   const [selectedDate, setSelectedDate] = useState(todayStr);
   const [selectedTime, setSelectedTime] = useState('');
   const [familyMemberId, setFamilyMemberId] = useState('');

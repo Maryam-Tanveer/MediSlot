@@ -54,6 +54,8 @@ export function AdminApplicationsPage() {
   const [slotIntervalMins, setSlotIntervalMins] = useState(15);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [searchText, setSearchText] = useState('');
+  const [statusFilter, setStatusFilter] = useState('ALL');
 
   const { data: apps, isLoading } = useQuery({
     queryKey: ['admin-applications'],
@@ -113,26 +115,62 @@ export function AdminApplicationsPage() {
     onError: (err) => setError(getApiErrorMessage(err)),
   });
 
+  const filteredApps = (apps || []).filter((app) => {
+    const matchesStatus = statusFilter === 'ALL' || app.status === statusFilter;
+    const q = searchText.trim().toLowerCase();
+    if (!q) return matchesStatus;
+    return (
+      matchesStatus &&
+      (app.fullName.toLowerCase().includes(q) ||
+        app.department.name.toLowerCase().includes(q) ||
+        app.licenseNumber.toLowerCase().includes(q))
+    );
+  });
+
   return (
     <AppShell title="Doctor Hiring & Verification" navItems={adminNavItems}>
       <div className="grid gap-6 lg:grid-cols-12">
         <section className="rounded-xl border border-light-outline bg-light-surface-card p-5 lg:col-span-4 dark:border-dark-outline dark:bg-dark-surface-card">
-          <div className="flex items-center gap-2.5 border-b border-light-outline pb-3 dark:border-dark-outline">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-light-primary-container text-light-on-primary-container dark:bg-dark-primary-container dark:text-dark-on-primary-container">
-              <FileCheck2 className="h-4 w-4" />
+          <div className="flex items-center justify-between gap-2.5 border-b border-light-outline pb-3 dark:border-dark-outline">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-light-primary-container text-light-on-primary-container dark:bg-dark-primary-container dark:text-dark-on-primary-container">
+                <FileCheck2 className="h-4 w-4" />
+              </div>
+              <h1 className="font-headline text-base font-normal text-light-on-surface dark:text-dark-on-surface">
+                Doctor Applications ({filteredApps.length})
+              </h1>
             </div>
-            <h1 className="font-headline text-base font-normal text-light-on-surface dark:text-dark-on-surface">
-              Doctor Applications
-            </h1>
+          </div>
+
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            <input
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+              placeholder="Search name / license..."
+              className="rounded-lg border border-light-outline bg-light-surface px-2.5 py-1.5 text-xs outline-none focus:border-light-primary dark:border-dark-outline dark:bg-dark-surface"
+            />
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="rounded-lg border border-light-outline bg-light-surface px-2.5 py-1.5 text-xs outline-none focus:border-light-primary dark:border-dark-outline dark:bg-dark-surface"
+            >
+              <option value="ALL">All Statuses</option>
+              <option value="SUBMITTED">Submitted</option>
+              <option value="DOCUMENT_REVIEW">Doc Review</option>
+              <option value="CHANGES_REQUESTED">Changes Req</option>
+              <option value="INTERVIEW_SCHEDULED">Interview</option>
+              <option value="APPROVED">Approved</option>
+              <option value="REJECTED">Rejected</option>
+            </select>
           </div>
 
           {isLoading ? (
             <p className="py-6 text-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">
               Loading applications...
             </p>
-          ) : apps?.length ? (
+          ) : filteredApps.length ? (
             <div className="mt-4 space-y-2.5">
-              {apps.map((app) => {
+              {filteredApps.map((app) => {
                 const statusTone =
                   app.status === 'APPROVED'
                     ? 'bg-light-emerald-container text-light-on-emerald-container dark:bg-dark-emerald-container dark:text-dark-on-emerald-container'

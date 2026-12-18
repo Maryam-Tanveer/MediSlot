@@ -5,7 +5,7 @@ import { AppShell } from '../../components/AppShell';
 import { PhoneInput } from '../../components/PhoneInput';
 import { SlotPicker } from '../../components/SlotPicker';
 import { api, getApiErrorMessage } from '../../lib/api';
-import { formatCurrency } from '../../lib/globalPrefixes';
+import { formatCurrency, getLocalTodayStr } from '../../lib/globalPrefixes';
 import { adminNavItems } from '../../lib/navigation';
 
 interface DoctorOption {
@@ -17,9 +17,9 @@ interface DoctorOption {
 }
 
 export function AdminWalkInPage() {
-  const [todayStr] = useState(() => new Date().toISOString().slice(0, 10));
+  const [todayStr] = useState(() => getLocalTodayStr());
   const [doctorId, setDoctorId] = useState('');
-  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState(() => getLocalTodayStr());
   const [startTime, setStartTime] = useState('');
   const [patientName, setPatientName] = useState('');
   const [patientEmail, setPatientEmail] = useState('');

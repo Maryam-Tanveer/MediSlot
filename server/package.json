@@ -8,6 +8,7 @@
     "build": "prisma generate && tsc",
     "postinstall": "prisma generate",
     "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:deploy": "prisma migrate deploy",
@@ -20,6 +21,7 @@
     "cors": "^2.8.5",
     "dotenv": "^16.6.1",
     "express": "^5.1.0",
+    "express-rate-limit": "^8.7.6",
     "helmet": "^8.1.0",
     "jsonwebtoken": "^9.0.2",
     "stripe": "^18.5.0",
@@ -31,7 +33,9 @@
     "@types/express": "^5.0.3",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^22.15.0",
+    "@types/supertest": "^7.2.1",
     "prisma": "^6.19.0",
+    "supertest": "^7.3.2",
     "tsx": "^4.20.3",
     "typescript": "^5.8.3"
   }

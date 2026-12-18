@@ -22,7 +22,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { PublicHeader } from '../../components/PublicHeader';
 import { useAuth } from '../../contexts/AuthContext';
 import { api, getApiErrorMessage } from '../../lib/api';
-import { formatCurrency } from '../../lib/globalPrefixes';
+import { formatCurrency, getLocalTodayStr } from '../../lib/globalPrefixes';
 
 interface HomeDataResponse {
   announcements: Array<{ id: string; title: string; message: string; severity: string }>;
@@ -76,13 +76,13 @@ const HOME_FAQS = [
 export function HomePage() {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const [todayStr] = useState(() => new Date().toISOString().slice(0, 10));
+  const [todayStr] = useState(() => getLocalTodayStr());
   const [search, setSearch] = useState('');
   const [deptFilter, setDeptFilter] = useState('');
   const [bannerDismissed, setBannerDismissed] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [pkgTarget, setPkgTarget] = useState<HomeDataResponse['packages'][0] | null>(null);
-  const [pkgDate, setPkgDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [pkgDate, setPkgDate] = useState(() => getLocalTodayStr());
   const [pkgTime, setPkgTime] = useState('10:00');
   const [pkgPayment, setPkgPayment] = useState<'ONLINE' | 'PAY_AT_HOSPITAL'>('ONLINE');
   const [pkgError, setPkgError] = useState<string | null>(null);

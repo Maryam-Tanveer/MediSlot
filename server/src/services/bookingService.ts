@@ -6,6 +6,11 @@ import {
   Prisma,
 } from '@prisma/client';
 import { randomBytes } from 'node:crypto';
+import {
+  getHospitalTodayStr,
+  getHospitalWallTimeMs,
+  toDbDate,
+} from '../lib/hospitalTime.js';
 import { prisma } from '../lib/prisma.js';
 import { getStripeClient } from '../lib/stripe.js';
 import { AppError } from '../middleware/errorHandler.js';
@@ -29,18 +34,18 @@ function getPrimaryClientUrl(preferredOrigin?: string): string {
 }
 
 function buildBookingCode() {
-  const datePart = new Date().toISOString().slice(2, 10).replace(/-/g, '');
+  const datePart = getHospitalTodayStr().slice(2).replace(/-/g, '');
   const rand = randomBytes(2).toString('hex').toUpperCase();
   return `MS-${datePart}-${rand}`;
 }
 
-function getAppointmentDateTime(dateObj: Date, hhmm: string): Date {
+function getAppointmentTimestampMs(dateObj: Date, hhmm: string): number {
   const dateStr = dateObj.toISOString().slice(0, 10);
-  return new Date(`${dateStr}T${hhmm}:00.000Z`);
+  return getHospitalWallTimeMs(dateStr, hhmm);
 }
 
 function isBeforeCutoff(appointmentDate: Date, startTime: string): boolean {
-  const apptMs = getAppointmentDateTime(appointmentDate, startTime).getTime();
+  const apptMs = getAppointmentTimestampMs(appointmentDate, startTime);
   return apptMs - Date.now() >= CUTOFF_HOURS * 60 * 60 * 1000;
 }
 
@@ -88,7 +93,7 @@ export async function createDoctorAppointment(input: {
     throw new AppError(404, 'Selected family member not found');
   }
 
-  const appointmentDate = new Date(`${input.dateStr}T00:00:00.000Z`);
+  const appointmentDate = toDbDate(input.dateStr);
   const isOnline = input.paymentMethod === PaymentMethod.ONLINE;
   const holdExpiresAt = isOnline ? new Date(Date.now() + 10 * 60 * 1000) : null;
   const bookingCode = buildBookingCode();
@@ -233,7 +238,7 @@ export async function createPackageBooking(input: {
   });
   if (!pkg) throw new AppError(404, 'Health package not found');
 
-  const appointmentDate = new Date(`${input.dateStr}T00:00:00.000Z`);
+  const appointmentDate = toDbDate(input.dateStr);
   const isOnline = input.paymentMethod === PaymentMethod.ONLINE;
   const bookingCode = buildBookingCode();
 

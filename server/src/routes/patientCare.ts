@@ -1,6 +1,7 @@
 import { AppointmentStatus, UserRole } from '@prisma/client';
 import { Router } from 'express';
 import { z } from 'zod';
+import { getHospitalTodayStr, toDbDate } from '../lib/hospitalTime.js';
 import { prisma } from '../lib/prisma.js';
 import { authenticateJWT, requireRole } from '../middleware/auth.js';
 import { AppError } from '../middleware/errorHandler.js';
@@ -75,8 +76,8 @@ patientCareRouter.get('/prescriptions', async (req, res) => {
 patientCareRouter.get('/medicine-tracker', async (req, res) => {
   const patientId = requirePatientId(req.user!.patientId);
   const dateStr =
-    (req.query.date ? String(req.query.date) : '') || new Date().toISOString().slice(0, 10);
-  const takenDate = new Date(`${dateStr}T00:00:00.000Z`);
+    (req.query.date ? String(req.query.date) : '') || getHospitalTodayStr();
+  const takenDate = toDbDate(dateStr);
 
   const logs = await prisma.medicineTrackerLog.findMany({
     where: { patientId, takenDate },

@@ -159,7 +159,7 @@ doctorRouter.post('/leaves', validateBody(createLeaveSchema), async (req, res) =
         title: 'Doctor Leave Alert',
         body: `Your appointment on ${data.date} at ${appt.startTime} is affected by a doctor leave. You may reschedule free or request a full refund.`,
         type: 'DOCTOR_LEAVE',
-        link: '/patient',
+        link: '/patient/appointments',
       }))
     );
 
@@ -167,7 +167,7 @@ doctorRouter.post('/leaves', validateBody(createLeaveSchema), async (req, res) =
       title: 'Doctor Leave Impacts Booked Slots',
       body: `${req.user!.fullName} marked leave on ${data.date} (${affected.length} active bookings affected). Consider assigning a backup doctor.`,
       type: 'DOCTOR_LEAVE_ADMIN',
-      link: '/admin/doctors',
+      link: '/admin/setup',
     });
   }
 

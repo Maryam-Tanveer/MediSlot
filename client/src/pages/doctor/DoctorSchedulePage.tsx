@@ -128,7 +128,7 @@ export function DoctorSchedulePage() {
         )}
 
         <section className="rounded-xl border border-light-outline bg-light-surface-card p-6 dark:border-dark-outline dark:bg-dark-surface-card">
-          <div className="flex items-center justify-between border-b border-light-outline pb-4 dark:border-dark-outline">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-light-outline pb-4 dark:border-dark-outline">
             <div className="flex items-center gap-2.5">
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-light-primary-container text-light-on-primary-container dark:bg-dark-primary-container dark:text-dark-on-primary-container">
                 <Clock className="h-4 w-4" />
@@ -137,18 +137,54 @@ export function DoctorSchedulePage() {
                 Multi-Shift Weekly OPD Schedule
               </h1>
             </div>
-            <button
-              type="button"
-              onClick={() =>
-                setShifts((prev) => [
-                  ...prev,
-                  { dayOfWeek: 1, label: 'Morning', startTime: '09:00', endTime: '13:00', isActive: true },
-                ])
-              }
-              className="inline-flex items-center gap-1 rounded-lg bg-light-primary-container px-3 py-1.5 text-xs font-semibold text-light-on-primary-container hover:opacity-90 dark:bg-dark-primary-container dark:text-dark-on-primary-container"
-            >
-              <Plus className="h-3.5 w-3.5" /> Add Shift
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  setShifts(
+                    [1, 2, 3, 4, 5].map((dayOfWeek) => ({
+                      dayOfWeek,
+                      label: 'Morning OPD',
+                      startTime: '09:00',
+                      endTime: '13:00',
+                      isActive: true,
+                    }))
+                  )
+                }
+                className="rounded-lg border border-light-outline bg-light-surface px-3 py-1.5 text-xs font-medium hover:border-light-primary dark:border-dark-outline dark:bg-dark-surface"
+              >
+                Mon–Fri (09:00–13:00)
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setShifts(
+                    [1, 2, 3, 4, 5, 6].map((dayOfWeek) => ({
+                      dayOfWeek,
+                      label: 'Evening OPD',
+                      startTime: '17:00',
+                      endTime: '21:00',
+                      isActive: true,
+                    }))
+                  )
+                }
+                className="rounded-lg border border-light-outline bg-light-surface px-3 py-1.5 text-xs font-medium hover:border-light-primary dark:border-dark-outline dark:bg-dark-surface"
+              >
+                Mon–Sat (17:00–21:00)
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setShifts((prev) => [
+                    ...prev,
+                    { dayOfWeek: 1, label: 'Morning', startTime: '09:00', endTime: '13:00', isActive: true },
+                  ])
+                }
+                className="inline-flex items-center gap-1 rounded-lg bg-light-primary-container px-3 py-1.5 text-xs font-semibold text-light-on-primary-container hover:opacity-90 dark:bg-dark-primary-container dark:text-dark-on-primary-container"
+              >
+                <Plus className="h-3.5 w-3.5" /> Add Shift
+              </button>
+            </div>
           </div>
 
           <form onSubmit={handleSaveShifts} className="mt-4 space-y-2.5">

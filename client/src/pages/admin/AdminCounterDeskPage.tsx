@@ -42,6 +42,8 @@ export function AdminCounterDeskPage() {
   const [error, setError] = useState<string | null>(null);
   const [scannerOpen, setScannerOpen] = useState(false);
   const [scannerError, setScannerError] = useState<string | null>(null);
+  const [listFilter, setListFilter] = useState('');
+  const [statusFilter, setStatusFilter] = useState('ALL');
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
   const { data: todayList } = useQuery({
@@ -227,6 +229,22 @@ export function AdminCounterDeskPage() {
     };
   }, [scannerOpen]);
 
+  const filteredTodayList = (todayList || []).filter((appt) => {
+    const matchesStatus = statusFilter === 'ALL' || appt.status === statusFilter;
+    const q = listFilter.trim().toLowerCase();
+    if (!q) return matchesStatus;
+    const patientName = (
+      appt.familyMember ? appt.familyMember.fullName : appt.patient.user.fullName
+    ).toLowerCase();
+    const targetName = (appt.doctor?.fullName || appt.healthPackage?.name || '').toLowerCase();
+    return (
+      matchesStatus &&
+      (appt.bookingCode.toLowerCase().includes(q) ||
+        patientName.includes(q) ||
+        targetName.includes(q))
+    );
+  });
+
   return (
     <AppShell title="Counter Desk & Vitals" navItems={adminNavItems}>
       <div className="space-y-6">
@@ -280,12 +298,34 @@ export function AdminCounterDeskPage() {
 
         <div className="grid gap-6 lg:grid-cols-12">
           <section className="rounded-xl border border-light-outline bg-light-surface-card p-5 lg:col-span-7 dark:border-dark-outline dark:bg-dark-surface-card">
-            <h2 className="border-b border-light-outline pb-3 font-headline text-base font-normal text-light-on-surface dark:border-dark-outline dark:text-dark-on-surface">
-              Today&apos;s OPD Appointments
-            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-light-outline pb-3 dark:border-dark-outline">
+              <h2 className="font-headline text-base font-normal text-light-on-surface dark:text-dark-on-surface">
+                Today&apos;s OPD Appointments ({filteredTodayList.length})
+              </h2>
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  value={listFilter}
+                  onChange={(e) => setListFilter(e.target.value)}
+                  placeholder="Filter name / code..."
+                  className="rounded-lg border border-light-outline bg-light-surface px-2.5 py-1.5 text-xs outline-none focus:border-light-primary dark:border-dark-outline dark:bg-dark-surface"
+                />
+                <select
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value)}
+                  className="rounded-lg border border-light-outline bg-light-surface px-2.5 py-1.5 text-xs outline-none focus:border-light-primary dark:border-dark-outline dark:bg-dark-surface"
+                >
+                  <option value="ALL">All Statuses</option>
+                  <option value="CONFIRMED">Confirmed</option>
+                  <option value="CHECKED_IN">Checked In</option>
+                  <option value="WITH_DOCTOR">With Doctor</option>
+                  <option value="COMPLETED">Completed</option>
+                  <option value="NO_SHOW">No Show</option>
+                </select>
+              </div>
+            </div>
             <div className="mt-3 divide-y divide-light-outline text-sm dark:divide-dark-outline">
-              {todayList?.length ? (
-                todayList.map((appt) => (
+              {filteredTodayList.length ? (
+                filteredTodayList.map((appt) => (
                   <div
                     key={appt.id}
                     className="flex flex-wrap items-center justify-between gap-2 py-3.5"

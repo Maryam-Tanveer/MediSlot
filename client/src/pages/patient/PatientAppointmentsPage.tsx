@@ -20,7 +20,7 @@ import { QrSlipModal, type SlipAppointment } from '../../components/QrSlipModal'
 import { SlotPicker } from '../../components/SlotPicker';
 import { useAuth } from '../../contexts/AuthContext';
 import { api, getApiErrorMessage } from '../../lib/api';
-import { formatCurrency } from '../../lib/globalPrefixes';
+import { formatCurrency, getLocalTodayStr } from '../../lib/globalPrefixes';
 import { patientNavItems } from '../../lib/navigation';
 
 interface PatientAppointmentItem extends SlipAppointment {
@@ -56,7 +56,7 @@ interface WaitlistItem {
 export function PatientAppointmentsPage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const [todayStr] = useState(() => new Date().toISOString().slice(0, 10));
+  const [todayStr] = useState(() => getLocalTodayStr());
   const [slipAppt, setSlipAppt] = useState<PatientAppointmentItem | null>(null);
   const [receiptTarget, setReceiptTarget] = useState<PrintableReceipt | null>(null);
   const [rescheduleTarget, setRescheduleTarget] = useState<PatientAppointmentItem | null>(null);

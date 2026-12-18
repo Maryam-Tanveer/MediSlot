@@ -64,3 +64,15 @@ export function formatCurrency(amount: number, currency = 'PKR'): string {
     maximumFractionDigits: 0,
   }).format(amount);
 }
+
+/** Returns YYYY-MM-DD in the user's local browser calendar without UTC midnight drift. */
+export function getLocalTodayStr(date: Date = new Date()): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+export function getLocalMonthStr(date: Date = new Date()): string {
+  return getLocalTodayStr(date).slice(0, 7);
+}

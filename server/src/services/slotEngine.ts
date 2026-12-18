@@ -1,4 +1,5 @@
 import { AppointmentStatus } from '@prisma/client';
+import { getHospitalNowParts, toDbDate } from '../lib/hospitalTime.js';
 import { prisma } from '../lib/prisma.js';
 
 export interface SlotOption {
@@ -44,7 +45,7 @@ export async function getDoctorAvailableSlots(doctorId: string, dateStr: string)
     return null;
   }
 
-  const targetDate = new Date(`${dateStr}T00:00:00.000Z`);
+  const targetDate = toDbDate(dateStr);
   const dayOfWeek = targetDate.getUTCDay();
   const dayShifts = doctor.shifts.filter((s) => s.dayOfWeek === dayOfWeek);
 
@@ -86,9 +87,7 @@ export async function getDoctorAvailableSlots(doctorId: string, dateStr: string)
   }
 
   const bookedTimes = new Set(activeAppointments.map((a) => a.startTime));
-  const now = new Date();
-  const todayStr = now.toISOString().slice(0, 10);
-  const currentMins = now.getHours() * 60 + now.getMinutes();
+  const { dateStr: todayStr, totalMinutes: currentMins } = getHospitalNowParts();
 
   const interval = doctor.slotIntervalMins || 15;
   const slots: SlotOption[] = [];

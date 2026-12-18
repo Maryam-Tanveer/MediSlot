@@ -15,6 +15,7 @@ import { AppShell } from '../../components/AppShell';
 import type { MedicineEntry } from '../../components/PrintableDocsModal';
 import { useAuth } from '../../contexts/AuthContext';
 import { api, getApiErrorMessage } from '../../lib/api';
+import { getLocalTodayStr } from '../../lib/globalPrefixes';
 import { doctorNavItems } from '../../lib/navigation';
 
 interface QueueAppointment {
@@ -62,7 +63,7 @@ export function DoctorDashboardPage() {
   ]);
   const [includeCert, setIncludeCert] = useState(false);
   const [certDays, setCertDays] = useState(2);
-  const [certFrom, setCertFrom] = useState(() => new Date().toISOString().slice(0, 10));
+  const [certFrom, setCertFrom] = useState(() => getLocalTodayStr());
   const [certRemarks, setCertRemarks] = useState('');
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);

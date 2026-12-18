@@ -1,6 +1,7 @@
 import { AppointmentStatus, PaymentMethod, PaymentStatus, UserRole } from '@prisma/client';
 import { Router } from 'express';
 import { z } from 'zod';
+import { getHospitalDayUtcBounds, getHospitalTodayStr } from '../lib/hospitalTime.js';
 import { prisma } from '../lib/prisma.js';
 import { authenticateJWT, requireRole } from '../middleware/auth.js';
 import { AppError } from '../middleware/errorHandler.js';
@@ -13,9 +14,8 @@ adminFinanceRouter.use(authenticateJWT, requireRole(UserRole.ADMIN));
 
 adminFinanceRouter.get('/reconciliation', async (req, res) => {
   const dateStr =
-    (req.query.date ? String(req.query.date) : '') || new Date().toISOString().slice(0, 10);
-  const start = new Date(`${dateStr}T00:00:00.000Z`);
-  const end = new Date(`${dateStr}T23:59:59.999Z`);
+    (req.query.date ? String(req.query.date) : '') || getHospitalTodayStr();
+  const { start, end } = getHospitalDayUtcBounds(dateStr);
 
   const payments = await prisma.payment.findMany({
     where: {

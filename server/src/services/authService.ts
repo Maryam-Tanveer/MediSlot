@@ -186,3 +186,31 @@ export async function getUserProfileById(userId: string) {
 
   return formatSafeUser(user);
 }
+
+export async function changeUserPassword(input: {
+  userId: string;
+  currentPassword: string;
+  newPassword: string;
+}) {
+  const user = await prisma.user.findUnique({
+    where: { id: input.userId },
+    select: { id: true, passwordHash: true, isActive: true },
+  });
+
+  if (!user || !user.isActive) {
+    throw new AppError(404, 'User account not found');
+  }
+
+  const isMatch = await bcrypt.compare(input.currentPassword, user.passwordHash);
+  if (!isMatch) {
+    throw new AppError(400, 'Current password is incorrect');
+  }
+
+  const nextHash = await bcrypt.hash(input.newPassword, 10);
+  await prisma.user.update({
+    where: { id: user.id },
+    data: { passwordHash: nextHash },
+  });
+
+  return { ok: true };
+}

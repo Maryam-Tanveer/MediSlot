@@ -1,7 +1,14 @@
 import 'dotenv/config';
 import cors from 'cors';
 import express from 'express';
+import { rateLimit } from 'express-rate-limit';
 import * as helmetModule from 'helmet';
+import {
+  addDaysToDateStr,
+  getHospitalTodayStr,
+  getHospitalWallTimeMs,
+  toDbDate,
+} from './lib/hospitalTime.js';
 import { prisma } from './lib/prisma.js';
 import { verifyCronSecret } from './middleware/cronAuth.js';
 import { errorHandler } from './middleware/errorHandler.js';
@@ -24,6 +31,16 @@ import { createBulkNotifications, notifyAllAdmins } from './services/notificatio
 import { expireStaleHoldsAndNotify } from './services/waitlistService.js';
 
 export const app = express();
+app.set('trust proxy', 1);
+
+const apiRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 300,
+  standardHeaders: true,
+  legacyHeaders: false,
+  skip: (req) => process.env.NODE_ENV === 'test' || req.path.startsWith('/webhooks/'),
+  message: { error: 'Too many requests. Please slow down and try again shortly.' },
+});
 
 const helmet =
   (helmetModule as unknown as { default?: () => express.RequestHandler }).default ??
@@ -64,6 +81,7 @@ app.use(
 // Keep raw body available for Stripe webhook signature verification before JSON parsing
 app.use('/api/webhooks/stripe', express.raw({ type: 'application/json' }));
 app.use(express.json({ limit: '1mb' }));
+app.use('/api', apiRateLimiter);
 
 app.get('/', (_req, res) => {
   res.json({ status: 'ok', service: 'medislot-api', health: '/api/health' });
@@ -99,9 +117,11 @@ app.get('/api/cron/daily', verifyCronSecret, async (_req, res) => {
   const now = new Date();
   const { expiredCount, notifiedCount } = await expireStaleHoldsAndNotify();
 
-  // Send daily appointment reminders for today and tomorrow
-  const tomorrow = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1));
-  const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  // Send daily appointment reminders for today and tomorrow (in hospital timezone)
+  const todayStr = getHospitalTodayStr(now);
+  const tomorrowStr = addDaysToDateStr(todayStr, 1);
+  const today = toDbDate(todayStr);
+  const tomorrow = toDbDate(tomorrowStr);
 
   const upcomingAppointments = await prisma.appointment.findMany({
     where: {
@@ -170,8 +190,8 @@ app.get('/api/cron/reminders', verifyCronSecret, async (_req, res) => {
   const now = new Date();
   const { expiredCount, notifiedCount } = await expireStaleHoldsAndNotify();
 
-  const todayStr = now.toISOString().slice(0, 10);
-  const todayDate = new Date(`${todayStr}T00:00:00.000Z`);
+  const todayStr = getHospitalTodayStr(now);
+  const todayDate = toDbDate(todayStr);
   const todaysConfirmed = await prisma.appointment.findMany({
     where: {
       status: 'CONFIRMED',
@@ -184,7 +204,7 @@ app.get('/api/cron/reminders', verifyCronSecret, async (_req, res) => {
   });
 
   const twoHourTargets = todaysConfirmed.filter((appt) => {
-    const apptMs = new Date(`${todayStr}T${appt.startTime}:00.000Z`).getTime();
+    const apptMs = getHospitalWallTimeMs(todayStr, appt.startTime);
     const diffMins = (apptMs - now.getTime()) / 60000;
     return diffMins >= 90 && diffMins <= 150;
   });
