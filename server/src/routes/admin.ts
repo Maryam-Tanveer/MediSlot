@@ -613,7 +613,7 @@ adminRouter.patch(
           .toISOString()
           .slice(0, 10)}. You can reschedule to Dr. ${backupDoctor.fullName} or request a full refund.`,
         type: 'BACKUP_DOCTOR_SUGGESTION',
-        link: '/patient',
+        link: '/patient/appointments',
       }))
     );
 
