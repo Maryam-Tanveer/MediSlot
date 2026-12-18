@@ -41,7 +41,25 @@ describe('MediSlot CORS, Validation & Auth Guards', () => {
 
   it('returns 404 JSON for unknown /api routes', async () => {
     const res = await request(app).get('/api/non-existent-route');
-    assert.equal(res.status, 404);
+    expectOrAssert(res.status, 404);
     assert.equal(res.body.error, 'API route not found');
   });
+
+  it('validates forgot-password email and reset-password 6-digit code format', async () => {
+    const badForgot = await request(app).post('/api/auth/forgot-password').send({
+      email: 'not-an-email',
+    });
+    assert.equal(badForgot.status, 400);
+
+    const badReset = await request(app).post('/api/auth/reset-password').send({
+      email: 'patient@example.com',
+      code: '123',
+      newPassword: 'Password@123',
+    });
+    assert.equal(badReset.status, 400);
+  });
 });
+
+function expectOrAssert(actual: number, expected: number) {
+  assert.equal(actual, expected);
+}

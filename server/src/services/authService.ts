@@ -1,8 +1,10 @@
 import { UserRole } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import { createHash, randomInt } from 'node:crypto';
 import { prisma } from '../lib/prisma.js';
 import { AppError } from '../middleware/errorHandler.js';
+import { buildNotificationEmailHtml, sendTransactionalEmail } from './emailService.js';
 
 function getSecrets() {
   const accessSecret = process.env.JWT_SECRET;
@@ -13,15 +15,19 @@ function getSecrets() {
   return { accessSecret, refreshSecret };
 }
 
-function issueTokens(userId: string, role: UserRole) {
+function issueTokens(userId: string, role: UserRole, tokenVersion: number) {
   const { accessSecret, refreshSecret } = getSecrets();
-  const accessToken = jwt.sign({ sub: userId, role }, accessSecret, {
+  const accessToken = jwt.sign({ sub: userId, role, ver: tokenVersion }, accessSecret, {
     expiresIn: '1h',
   });
-  const refreshToken = jwt.sign({ sub: userId, role }, refreshSecret, {
+  const refreshToken = jwt.sign({ sub: userId, role, ver: tokenVersion }, refreshSecret, {
     expiresIn: '7d',
   });
   return { accessToken, refreshToken };
+}
+
+function hashResetCode(code: string): string {
+  return createHash('sha256').update(code.trim()).digest('hex');
 }
 
 function formatSafeUser(user: {
@@ -64,30 +70,27 @@ export async function registerPatient(input: {
 
   const passwordHash = await bcrypt.hash(input.password, 10);
 
-  const created = await prisma.$transaction(async (tx) => {
-    const user = await tx.user.create({
-      data: {
-        email: normalizedEmail,
-        passwordHash,
-        fullName: input.fullName.trim(),
-        phone: input.phone.trim(),
-        role: UserRole.PATIENT,
-        patientProfile: {
-          create: {
-            phone: input.phone.trim(),
-            allergies: [],
-            chronicConditions: [],
-          },
+  const created = await prisma.user.create({
+    data: {
+      email: normalizedEmail,
+      passwordHash,
+      fullName: input.fullName.trim(),
+      phone: input.phone.trim(),
+      role: UserRole.PATIENT,
+      patientProfile: {
+        create: {
+          phone: input.phone.trim(),
+          allergies: [],
+          chronicConditions: [],
         },
       },
-      include: {
-        patientProfile: { select: { id: true } },
-      },
-    });
-    return user;
+    },
+    include: {
+      patientProfile: { select: { id: true } },
+    },
   });
 
-  const tokens = issueTokens(created.id, created.role);
+  const tokens = issueTokens(created.id, created.role, created.tokenVersion);
   return {
     user: formatSafeUser(created),
     ...tokens,
@@ -131,7 +134,7 @@ export async function loginUser(input: {
     );
   }
 
-  const tokens = issueTokens(user.id, user.role);
+  const tokens = issueTokens(user.id, user.role, user.tokenVersion);
   return {
     user: formatSafeUser(user),
     ...tokens,
@@ -140,11 +143,12 @@ export async function loginUser(input: {
 
 export async function refreshUserSession(refreshToken: string) {
   const { refreshSecret } = getSecrets();
-  let decoded: { sub: string; role: UserRole };
+  let decoded: { sub: string; role: UserRole; ver?: number };
   try {
     decoded = jwt.verify(refreshToken, refreshSecret) as {
       sub: string;
       role: UserRole;
+      ver?: number;
     };
   } catch {
     throw new AppError(401, 'Invalid or expired refresh token');
@@ -163,11 +167,50 @@ export async function refreshUserSession(refreshToken: string) {
     throw new AppError(401, 'Account is inactive or no longer exists');
   }
 
-  const tokens = issueTokens(user.id, user.role);
+  if ((decoded.ver ?? 0) !== user.tokenVersion) {
+    throw new AppError(401, 'Refresh token has been revoked. Please sign in again.');
+  }
+
+  const tokens = issueTokens(user.id, user.role, user.tokenVersion);
   return {
     user: formatSafeUser(user),
     ...tokens,
   };
+}
+
+export async function revokeUserSessions(input: {
+  accessToken?: string;
+  refreshToken?: string;
+}) {
+  const { accessSecret, refreshSecret } = getSecrets();
+  let userId: string | null = null;
+
+  if (input.accessToken) {
+    try {
+      const decoded = jwt.verify(input.accessToken, accessSecret) as { sub: string };
+      userId = decoded.sub;
+    } catch {
+      // Fall back to refreshToken check
+    }
+  }
+
+  if (!userId && input.refreshToken) {
+    try {
+      const decoded = jwt.verify(input.refreshToken, refreshSecret) as { sub: string };
+      userId = decoded.sub;
+    } catch {
+      // Token already invalid/expired
+    }
+  }
+
+  if (userId) {
+    await prisma.user.updateMany({
+      where: { id: userId },
+      data: { tokenVersion: { increment: 1 } },
+    });
+  }
+
+  return { ok: true, revoked: Boolean(userId) };
 }
 
 export async function getUserProfileById(userId: string) {
@@ -194,7 +237,7 @@ export async function changeUserPassword(input: {
 }) {
   const user = await prisma.user.findUnique({
     where: { id: input.userId },
-    select: { id: true, passwordHash: true, isActive: true },
+    select: { id: true, role: true, passwordHash: true, isActive: true },
   });
 
   if (!user || !user.isActive) {
@@ -207,10 +250,106 @@ export async function changeUserPassword(input: {
   }
 
   const nextHash = await bcrypt.hash(input.newPassword, 10);
-  await prisma.user.update({
+  const updated = await prisma.user.update({
     where: { id: user.id },
-    data: { passwordHash: nextHash },
+    data: {
+      passwordHash: nextHash,
+      tokenVersion: { increment: 1 },
+    },
+    select: { id: true, role: true, tokenVersion: true },
   });
 
-  return { ok: true };
+  const tokens = issueTokens(updated.id, updated.role, updated.tokenVersion);
+  return { ok: true, ...tokens };
+}
+
+export async function requestPasswordReset(email: string) {
+  const normalizedEmail = email.trim().toLowerCase();
+  const genericResponse = {
+    ok: true,
+    message: 'If an account with that email exists, a 6-digit password reset code has been sent.',
+  };
+
+  const user = await prisma.user.findUnique({
+    where: { email: normalizedEmail },
+    select: { id: true, email: true, fullName: true, isActive: true },
+  });
+
+  if (!user || !user.isActive) {
+    return genericResponse;
+  }
+
+  const resetCode = String(randomInt(100000, 999999));
+  const tokenHash = hashResetCode(resetCode);
+  const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
+
+  await prisma.user.update({
+    where: { id: user.id },
+    data: {
+      passwordResetTokenHash: tokenHash,
+      passwordResetExpiresAt: expiresAt,
+    },
+  });
+
+  const emailSent = await sendTransactionalEmail({
+    to: user.email,
+    subject: '[MediSlot] Password Reset Code',
+    html: buildNotificationEmailHtml(
+      'Password Reset Request',
+      `Hello ${user.fullName}, your 6-digit MediSlot password reset code is ${resetCode}. It expires in 15 minutes.`
+    ),
+  });
+
+  if (!emailSent && process.env.NODE_ENV !== 'production') {
+    console.info(`[MediSlot Dev] Password reset code for ${user.email}: ${resetCode}`);
+    return {
+      ...genericResponse,
+      devResetCode: resetCode,
+    };
+  }
+
+  return genericResponse;
+}
+
+export async function resetUserPassword(input: {
+  email: string;
+  code: string;
+  newPassword: string;
+}) {
+  const normalizedEmail = input.email.trim().toLowerCase();
+  const tokenHash = hashResetCode(input.code);
+
+  const user = await prisma.user.findUnique({
+    where: { email: normalizedEmail },
+    select: {
+      id: true,
+      isActive: true,
+      passwordResetTokenHash: true,
+      passwordResetExpiresAt: true,
+    },
+  });
+
+  if (
+    !user ||
+    !user.isActive ||
+    !user.passwordResetTokenHash ||
+    !user.passwordResetExpiresAt ||
+    user.passwordResetExpiresAt.getTime() < Date.now() ||
+    user.passwordResetTokenHash !== tokenHash
+  ) {
+    throw new AppError(400, 'Invalid or expired password reset code');
+  }
+
+  const nextHash = await bcrypt.hash(input.newPassword, 10);
+  await prisma.user.update({
+    where: { id: user.id },
+    data: {
+      passwordHash: nextHash,
+      passwordResetTokenHash: null,
+      passwordResetExpiresAt: null,
+      tokenVersion: { increment: 1 },
+    },
+  });
+
+  return { ok: true, message: 'Password has been reset. You can now sign in with your new password.' };
 }

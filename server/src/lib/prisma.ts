@@ -26,13 +26,19 @@ function buildResilientDatabaseUrl(rawUrl?: string): string | undefined {
 function isTransientDbError(err: unknown): boolean {
   if (err instanceof Prisma.PrismaClientInitializationError) return true;
   if (err instanceof Prisma.PrismaClientKnownRequestError) {
-    return err.code === 'P1001' || err.code === 'P1002' || err.code === 'P1017';
+    return (
+      err.code === 'P1001' ||
+      err.code === 'P1002' ||
+      err.code === 'P1017' ||
+      err.code === 'P2028'
+    );
   }
   const msg = err instanceof Error ? err.message : '';
   return (
     msg.includes("Can't reach database server") ||
     msg.includes('Server has closed the connection') ||
-    msg.includes('Connection terminated unexpectedly')
+    msg.includes('Connection terminated unexpectedly') ||
+    msg.includes('Unable to start a transaction')
   );
 }
 

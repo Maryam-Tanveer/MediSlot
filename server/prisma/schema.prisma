@@ -65,15 +65,18 @@ enum HelpdeskStatus {
 }
 
 model User {
-  id           String   @id @default(cuid())
-  email        String   @unique
-  passwordHash String
-  fullName     String
-  phone        String?
-  role         UserRole @default(PATIENT)
-  isActive     Boolean  @default(true)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id                     String    @id @default(cuid())
+  email                  String    @unique
+  passwordHash           String
+  fullName               String
+  phone                  String?
+  role                   UserRole  @default(PATIENT)
+  isActive               Boolean   @default(true)
+  tokenVersion           Int       @default(0)
+  passwordResetTokenHash String?
+  passwordResetExpiresAt DateTime?
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
 
   patientProfile    Patient?
   doctorProfile     Doctor?

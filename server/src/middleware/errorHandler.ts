@@ -51,7 +51,7 @@ export function errorHandler(
       res.status(404).json({ error: 'Requested record was not found.' });
       return;
     }
-    if (err.code === 'P1001' || err.code === 'P1002' || err.code === 'P1017') {
+    if (err.code === 'P1001' || err.code === 'P1002' || err.code === 'P1017' || err.code === 'P2028') {
       res.status(503).json({
         error: 'Database is waking up or temporarily unreachable. Please retry in a few seconds.',
       });

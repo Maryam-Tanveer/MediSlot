@@ -9,6 +9,9 @@ import {
   loginUser,
   refreshUserSession,
   registerPatient,
+  requestPasswordReset,
+  resetUserPassword,
+  revokeUserSessions,
 } from '../services/authService.js';
 
 export const authRouter = Router();
@@ -47,6 +50,16 @@ const changePasswordSchema = z.object({
   newPassword: z.string().min(8, 'New password must be at least 8 characters').max(100),
 });
 
+const forgotPasswordSchema = z.object({
+  email: z.string().trim().email('Valid email is required'),
+});
+
+const resetPasswordSchema = z.object({
+  email: z.string().trim().email('Valid email is required'),
+  code: z.string().trim().length(6, 'Enter the 6-digit reset code'),
+  newPassword: z.string().min(8, 'New password must be at least 8 characters').max(100),
+});
+
 authRouter.post('/register', authStrictLimiter, validateBody(registerSchema), async (req, res) => {
   const result = await registerPatient(req.body);
   res.status(201).json(result);
@@ -63,6 +76,26 @@ authRouter.post('/refresh', validateBody(refreshSchema), async (req, res) => {
 });
 
 authRouter.post(
+  '/forgot-password',
+  authStrictLimiter,
+  validateBody(forgotPasswordSchema),
+  async (req, res) => {
+    const result = await requestPasswordReset(req.body.email);
+    res.json(result);
+  }
+);
+
+authRouter.post(
+  '/reset-password',
+  authStrictLimiter,
+  validateBody(resetPasswordSchema),
+  async (req, res) => {
+    const result = await resetUserPassword(req.body);
+    res.json(result);
+  }
+);
+
+authRouter.post(
   '/change-password',
   authenticateJWT,
   validateBody(changePasswordSchema),
@@ -76,8 +109,13 @@ authRouter.post(
   }
 );
 
-authRouter.post('/logout', (_req, res) => {
-  res.json({ ok: true });
+authRouter.post('/logout', async (req, res) => {
+  const authHeader = req.headers.authorization;
+  const accessToken = authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : undefined;
+  const refreshToken =
+    typeof req.body?.refreshToken === 'string' ? req.body.refreshToken : undefined;
+  const result = await revokeUserSessions({ accessToken, refreshToken });
+  res.json(result);
 });
 
 authRouter.get('/me', authenticateJWT, async (req, res) => {

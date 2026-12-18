@@ -1,16 +1,18 @@
 import {
   ArrowRight,
   Building2,
+  KeyRound,
   Loader2,
   ShieldCheck,
   Stethoscope,
   UserRound,
+  X,
 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { ThemeToggle } from '../../components/ThemeToggle';
 import { getHomeRouteForRole, useAuth, type UserRole } from '../../contexts/AuthContext';
-import { getApiErrorMessage } from '../../lib/api';
+import { api, getApiErrorMessage } from '../../lib/api';
 
 const PORTAL_CONFIG: Record<
   UserRole,
@@ -71,6 +73,16 @@ export function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
+  // Forgot / Reset Password modal state
+  const [resetOpen, setResetOpen] = useState(false);
+  const [resetStep, setResetStep] = useState<'REQUEST' | 'CONFIRM'>('REQUEST');
+  const [resetEmail, setResetEmail] = useState('');
+  const [resetCode, setResetCode] = useState('');
+  const [resetNewPassword, setResetNewPassword] = useState('');
+  const [resetNotice, setResetNotice] = useState<string | null>(null);
+  const [resetError, setResetError] = useState<string | null>(null);
+  const [resetLoading, setResetLoading] = useState(false);
+
   if (user) {
     return <Navigate to={getHomeRouteForRole(user.role)} replace />;
   }
@@ -95,6 +107,56 @@ export function LoginPage() {
       setError(getApiErrorMessage(err, 'Unable to sign in'));
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleRequestReset = async (e: FormEvent) => {
+    e.preventDefault();
+    setResetError(null);
+    setResetNotice(null);
+    setResetLoading(true);
+    try {
+      const { data } = await api.post<{ ok: boolean; message: string; devResetCode?: string }>(
+        '/auth/forgot-password',
+        { email: resetEmail }
+      );
+      setResetNotice(
+        data.devResetCode
+          ? `${data.message} (Dev Reset Code: ${data.devResetCode})`
+          : data.message
+      );
+      setResetStep('CONFIRM');
+    } catch (err) {
+      setResetError(getApiErrorMessage(err, 'Could not send reset code'));
+    } finally {
+      setResetLoading(false);
+    }
+  };
+
+  const handleConfirmReset = async (e: FormEvent) => {
+    e.preventDefault();
+    setResetError(null);
+    setResetNotice(null);
+    setResetLoading(true);
+    try {
+      const { data } = await api.post<{ ok: boolean; message: string }>(
+        '/auth/reset-password',
+        {
+          email: resetEmail,
+          code: resetCode,
+          newPassword: resetNewPassword,
+        }
+      );
+      setResetNotice(data.message);
+      setEmail(resetEmail);
+      setPassword('');
+      setResetCode('');
+      setResetNewPassword('');
+      setTimeout(() => setResetOpen(false), 1200);
+    } catch (err) {
+      setResetError(getApiErrorMessage(err, 'Could not reset password'));
+    } finally {
+      setResetLoading(false);
     }
   };
 
@@ -207,9 +269,24 @@ export function LoginPage() {
             </div>
 
             <div>
-              <label htmlFor="password" className="mb-1.5 block text-xs font-semibold">
-                Password
-              </label>
+              <div className="mb-1.5 flex items-center justify-between">
+                <label htmlFor="password" className="block text-xs font-semibold">
+                  Password
+                </label>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setResetEmail(email);
+                    setResetStep('REQUEST');
+                    setResetError(null);
+                    setResetNotice(null);
+                    setResetOpen(true);
+                  }}
+                  className="text-xs font-semibold text-light-primary hover:underline dark:text-dark-primary"
+                >
+                  Forgot password?
+                </button>
+              </div>
               <input
                 id="password"
                 type="password"
@@ -267,6 +344,125 @@ export function LoginPage() {
           </div>
         </div>
       </div>
+
+      {/* Forgot / Reset Password Modal */}
+      {resetOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-sm space-y-4 rounded-xl border border-light-outline bg-light-surface-card p-6 shadow-xl dark:border-dark-outline dark:bg-dark-surface-card">
+            <div className="flex items-center justify-between border-b border-light-outline pb-3 dark:border-dark-outline">
+              <div className="flex items-center gap-2">
+                <KeyRound className="h-4 w-4 text-light-primary dark:text-dark-primary" />
+                <h2 className="font-headline text-base font-normal">Reset Password</h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setResetOpen(false)}
+                className="rounded p-1 hover:bg-light-surface-muted dark:hover:bg-dark-surface-muted"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            {resetNotice && (
+              <div className="rounded-lg bg-light-emerald-container px-3 py-2 text-xs font-medium text-light-on-emerald-container dark:bg-dark-emerald-container dark:text-dark-on-emerald-container">
+                {resetNotice}
+              </div>
+            )}
+            {resetError && (
+              <div className="rounded-lg bg-light-rose-container px-3 py-2 text-xs font-medium text-light-on-rose-container dark:bg-dark-rose-container dark:text-dark-on-rose-container">
+                {resetError}
+              </div>
+            )}
+
+            {resetStep === 'REQUEST' ? (
+              <form onSubmit={(e) => void handleRequestReset(e)} className="space-y-3">
+                <p className="text-xs text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                  Enter your MediSlot account email. We&apos;ll send a 6-digit reset code valid for 15 minutes.
+                </p>
+                <input
+                  type="email"
+                  required
+                  value={resetEmail}
+                  onChange={(e) => setResetEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  className="w-full rounded-lg border border-light-outline bg-light-surface px-3 py-2 text-sm outline-none focus:border-light-primary dark:border-dark-outline dark:bg-dark-surface"
+                />
+                <div className="flex items-center justify-between pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setResetStep('CONFIRM')}
+                    className="text-xs font-medium text-light-primary hover:underline dark:text-dark-primary"
+                  >
+                    Already have a code?
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={resetLoading}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-light-primary px-4 py-2 text-xs font-semibold text-light-on-primary disabled:opacity-50 dark:bg-dark-primary dark:text-dark-on-primary"
+                  >
+                    {resetLoading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                    <span>Send Reset Code</span>
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <form onSubmit={(e) => void handleConfirmReset(e)} className="space-y-3">
+                <div>
+                  <label className="mb-1 block text-xs font-semibold">Email</label>
+                  <input
+                    type="email"
+                    required
+                    value={resetEmail}
+                    onChange={(e) => setResetEmail(e.target.value)}
+                    className="w-full rounded-lg border border-light-outline bg-light-surface px-3 py-2 text-sm outline-none focus:border-light-primary dark:border-dark-outline dark:bg-dark-surface"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold">6-Digit Reset Code</label>
+                  <input
+                    type="text"
+                    required
+                    maxLength={6}
+                    value={resetCode}
+                    onChange={(e) => setResetCode(e.target.value)}
+                    placeholder="123456"
+                    className="w-full rounded-lg border border-light-outline bg-light-surface px-3 py-2 font-mono text-sm tracking-widest outline-none focus:border-light-primary dark:border-dark-outline dark:bg-dark-surface"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold">New Password (8+ chars)</label>
+                  <input
+                    type="password"
+                    required
+                    minLength={8}
+                    value={resetNewPassword}
+                    onChange={(e) => setResetNewPassword(e.target.value)}
+                    placeholder="••••••••"
+                    className="w-full rounded-lg border border-light-outline bg-light-surface px-3 py-2 text-sm outline-none focus:border-light-primary dark:border-dark-outline dark:bg-dark-surface"
+                  />
+                </div>
+                <div className="flex items-center justify-between pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setResetStep('REQUEST')}
+                    className="text-xs font-medium text-light-on-surface-muted hover:underline dark:text-dark-on-surface-muted"
+                  >
+                    Resend code
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={resetLoading}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-light-primary px-4 py-2 text-xs font-semibold text-light-on-primary disabled:opacity-50 dark:bg-dark-primary dark:text-dark-on-primary"
+                  >
+                    {resetLoading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                    <span>Reset Password</span>
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

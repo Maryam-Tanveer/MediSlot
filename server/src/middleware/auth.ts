@@ -24,6 +24,7 @@ declare global {
 interface JwtPayload {
   sub: string;
   role: UserRole;
+  ver?: number;
 }
 
 function getJwtSecret(): string {
@@ -63,6 +64,7 @@ export async function authenticateJWT(
       fullName: true,
       role: true,
       isActive: true,
+      tokenVersion: true,
       patientProfile: { select: { id: true } },
       doctorProfile: { select: { id: true } },
     },
@@ -70,6 +72,10 @@ export async function authenticateJWT(
 
   if (!user || !user.isActive) {
     throw new AppError(401, 'Account is inactive or no longer exists');
+  }
+
+  if ((decoded.ver ?? 0) !== user.tokenVersion) {
+    throw new AppError(401, 'Session has been signed out. Please sign in again.');
   }
 
   req.user = {

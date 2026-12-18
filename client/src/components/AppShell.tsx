@@ -2,7 +2,7 @@ import { Building2, KeyRound, Loader2, LogOut, X } from 'lucide-react';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { api, getApiErrorMessage } from '../lib/api';
+import { api, getApiErrorMessage, tokenStorage } from '../lib/api';
 import { NotificationBell } from './NotificationBell';
 import { ThemeToggle } from './ThemeToggle';
 
@@ -41,8 +41,14 @@ export function AppShell({ title, navItems, children }: AppShellProps) {
     setPwNotice(null);
     setPwSaving(true);
     try {
-      await api.post('/auth/change-password', { currentPassword, newPassword });
-      setPwNotice('Password updated cleanly.');
+      const { data } = await api.post<{ ok: boolean; accessToken?: string; refreshToken?: string }>(
+        '/auth/change-password',
+        { currentPassword, newPassword }
+      );
+      if (data.accessToken && data.refreshToken) {
+        tokenStorage.setTokens(data.accessToken, data.refreshToken);
+      }
+      setPwNotice('Password updated cleanly. Other active sessions were signed out.');
       setCurrentPassword('');
       setNewPassword('');
     } catch (err) {

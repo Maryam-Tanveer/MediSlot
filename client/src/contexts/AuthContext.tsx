@@ -103,7 +103,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const logout = () => {
-    void api.post('/auth/logout').catch(() => {});
+    const refreshToken = tokenStorage.getRefreshToken();
+    void api.post('/auth/logout', { refreshToken }).catch(() => {});
     tokenStorage.clear();
     setUser(null);
   };

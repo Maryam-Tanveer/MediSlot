@@ -5,6 +5,7 @@ import { rateLimit } from 'express-rate-limit';
 import * as helmetModule from 'helmet';
 import {
   addDaysToDateStr,
+  getHospitalDayUtcBounds,
   getHospitalTodayStr,
   getHospitalWallTimeMs,
   toDbDate,
@@ -203,11 +204,28 @@ app.get('/api/cron/reminders', verifyCronSecret, async (_req, res) => {
     },
   });
 
-  const twoHourTargets = todaysConfirmed.filter((appt) => {
+  const candidateTargets = todaysConfirmed.filter((appt) => {
     const apptMs = getHospitalWallTimeMs(todayStr, appt.startTime);
     const diffMins = (apptMs - now.getTime()) / 60000;
     return diffMins >= 90 && diffMins <= 150;
   });
+
+  // Deduplicate 2-hour reminders so repeated 15-minute cron pings notify each booking once
+  let twoHourTargets = candidateTargets;
+  if (candidateTargets.length > 0) {
+    const { start } = getHospitalDayUtcBounds(todayStr);
+    const alreadySent = await prisma.notification.findMany({
+      where: {
+        type: 'APPOINTMENT_REMINDER_2H',
+        createdAt: { gte: start },
+        userId: { in: candidateTargets.map((a) => a.patient.userId) },
+      },
+      select: { body: true },
+    });
+    twoHourTargets = candidateTargets.filter(
+      (appt) => !alreadySent.some((n) => n.body.includes(appt.bookingCode))
+    );
+  }
 
   if (twoHourTargets.length > 0) {
     await createBulkNotifications(
